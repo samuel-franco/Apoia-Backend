@@ -2,6 +2,7 @@
 package apoia_plus;
 
 import java.util.ArrayList;
+import org.springframework.web.bind.annotation.CrossOrigin;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -10,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/doacoes")
+@CrossOrigin(origins = "*")
 public class DoacaoController {
 
     private final List<Doacao> doacoes = new ArrayList<>();
