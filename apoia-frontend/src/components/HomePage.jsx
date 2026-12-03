@@ -1,7 +1,7 @@
-export function HomePage({ totalDoacoes, totalItens, apiOnline, onIrParaDoacoes }) {
+export function HomePage({ totalDoacoes, totalItens, totalDoadores, onIrParaDoacoes }) {
   return (
     <div className="home-container">
-      {/* Seção Hero */}
+      {/* Secção Hero */}
       <section className="hero-card">
         <span className="hero-badge">Impacto Social • ODS ONU</span>
         <h2>Conectando quem quer ajudar a quem mais precisa</h2>
@@ -21,7 +21,7 @@ export function HomePage({ totalDoacoes, totalItens, apiOnline, onIrParaDoacoes 
         </div>
       </section>
 
-      {/* Indicadores em tempo real */}
+      {/* Indicadores sociais em tempo real */}
       <section className="metrics-grid">
         <div className="metric-card">
           <span className="metric-label">Registros Ativos</span>
@@ -36,11 +36,9 @@ export function HomePage({ totalDoacoes, totalItens, apiOnline, onIrParaDoacoes 
         </div>
 
         <div className="metric-card">
-          <span className="metric-label">Servidor Back-End</span>
-          <strong className={`metric-value ${apiOnline ? "status-ok" : "status-off"}`}>
-            {apiOnline ? "Online" : "Offline"}
-          </strong>
-          <small>Integração REST com Spring Boot</small>
+          <span className="metric-label">Doadores Participantes</span>
+          <strong className="metric-value">{totalDoadores}</strong>
+          <small>Pessoas ou instituições engajadas</small>
         </div>
       </section>
 

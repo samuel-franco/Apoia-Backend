@@ -131,7 +131,16 @@ export default function App() {
     (soma, item) => soma + (Number(item.quantidade) || 0),
     0
   );
-  const apiOnline = apiStatus !== "API indisponível" && apiStatus !== "Verificando API...";
+
+  const totalDoadores = new Set(
+    doacoes
+      .map((item) =>
+        (item.doador || item.doadorInstituicao || item.instituicao || "")
+          .trim()
+          .toLowerCase()
+      )
+      .filter(Boolean)
+  ).size;
 
   return (
     <main style={{ maxWidth: "960px", margin: "0 auto", padding: "24px" }}>
@@ -166,7 +175,7 @@ export default function App() {
         <HomePage
           totalDoacoes={doacoes.length}
           totalItens={totalItens}
-          apiOnline={apiOnline}
+          totalDoadores={totalDoadores}
           onIrParaDoacoes={() => setPaginaAtiva("doacoes")}
         />
       ) : (
