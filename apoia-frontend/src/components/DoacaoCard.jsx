@@ -1,40 +1,44 @@
 export function DoacaoCard({ doacao, onEdit, onDelete, isDeleting }) {
+  const disponivel = Number(doacao.quantidade) > 0 && doacao.status !== "ENTREGUE";
+
   return (
-    <article
-      style={{
-        border: "1px solid #d1d5db",
-        borderRadius: "8px",
-        padding: "16px",
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "space-between",
-        gap: "12px",
-      }}
-    >
+    <article className="doacao-card">
       <div>
-        <div style={{ display: "flex", justifyContent: "space-between", gap: "8px" }}>
-          <strong>{doacao.item}</strong>
-          <span>Qtd: {doacao.quantidade}</span>
+        <div className="doacao-card-badges">
+          <span className="badge-categoria">{doacao.categoria || "Outros"}</span>
+          <span className={`badge-status ${disponivel ? "disponivel" : "indisponivel"}`}>
+            {disponivel ? "Disponível" : "Indisponível"}
+          </span>
         </div>
-        <p style={{ margin: "6px 0 0", fontSize: "0.9rem" }}>
+
+        <div className="doacao-card-header">
+          <strong>{doacao.item}</strong>
+          <span className="badge-qtd">{doacao.quantidade} un.</span>
+        </div>
+
+        <p className="doacao-card-doador">
           <strong>Doador:</strong> {doacao.doador}
         </p>
+
         {doacao.descricao && (
-          <p style={{ margin: "8px 0 0", fontSize: "0.9rem" }}>{doacao.descricao}</p>
+          <p className="doacao-card-desc">{doacao.descricao}</p>
         )}
       </div>
 
-      <div style={{ display: "flex", gap: "8px" }}>
-        <button type="button" onClick={() => onEdit(doacao)}>
-          Editar
-        </button>
-        <button
-          type="button"
-          onClick={() => onDelete(doacao.id)}
-          disabled={isDeleting}
-        >
-          {isDeleting ? "Excluindo..." : "Excluir"}
-        </button>
+      <div className="doacao-card-footer">
+        <small className="doacao-card-id">ID #{doacao.id}</small>
+        <div style={{ display: "flex", gap: "8px" }}>
+          <button type="button" onClick={() => onEdit(doacao)}>
+            Editar
+          </button>
+          <button
+            type="button"
+            onClick={() => onDelete(doacao.id)}
+            disabled={isDeleting}
+          >
+            {isDeleting ? "Excluindo..." : "Excluir"}
+          </button>
+        </div>
       </div>
     </article>
   );

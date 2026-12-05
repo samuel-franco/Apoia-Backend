@@ -11,6 +11,12 @@ import { FeedbackBanner } from "./components/FeedbackBanner";
 import { DoacaoForm } from "./components/DoacaoForm";
 import { DoacaoCard } from "./components/DoacaoCard";
 import { HomePage } from "./components/HomePage";
+import {
+  CATEGORIAS_DOACAO,
+  enriquecerDoacao,
+  removerMetaDoacao,
+  salvarMetaDoacao,
+} from "./utils/doacaoMeta";
 
 export default function App() {
   const [paginaAtiva, setPaginaAtiva] = useState("inicio");
@@ -21,6 +27,8 @@ export default function App() {
   const [deletingId, setDeletingId] = useState(null);
   const [editingDoacao, setEditingDoacao] = useState(null);
   const [searchId, setSearchId] = useState("");
+  const [buscaTexto, setBuscaTexto] = useState("");
+  const [categoriaFiltro, setCategoriaFiltro] = useState("Todas");
   const [feedback, setFeedback] = useState(null);
 
   async function carregarDados() {
@@ -31,7 +39,10 @@ export default function App() {
         listarDoacoes(),
       ]);
       setApiStatus(statusMsg);
-      setDoacoes(Array.isArray(lista) ? lista : []);
+      const enriquecidas = Array.isArray(lista)
+        ? lista.map(enriquecerDoacao)
+        : [];
+      setDoacoes(enriquecidas);
     } catch (error) {
       setApiStatus("API indisponível");
       setFeedback({
@@ -47,26 +58,30 @@ export default function App() {
     carregarDados();
   }, []);
 
-  async function handleSaveDoacao(payload) {
+  async function handleSaveDoacao(payload, meta = {}) {
     setSubmitting(true);
     setFeedback(null);
     try {
       if (editingDoacao) {
         const atualizada = await atualizarDoacao(editingDoacao.id, payload);
+        salvarMetaDoacao(atualizada.id, meta);
+        const enriquecida = enriquecerDoacao({ ...atualizada, ...meta });
         setDoacoes((prev) =>
-          prev.map((item) => (item.id === atualizada.id ? atualizada : item))
+          prev.map((item) => (item.id === enriquecida.id ? enriquecida : item))
         );
         setEditingDoacao(null);
         setFeedback({
           type: "success",
-          message: `Doação #${atualizada.id} atualizada com sucesso.`,
+          message: `Doação #${enriquecida.id} atualizada com sucesso.`,
         });
       } else {
         const criada = await cadastrarDoacao(payload);
-        setDoacoes((prev) => [...prev, criada]);
+        salvarMetaDoacao(criada.id, meta);
+        const enriquecida = enriquecerDoacao({ ...criada, ...meta });
+        setDoacoes((prev) => [...prev, enriquecida]);
         setFeedback({
           type: "success",
-          message: `Doação "${criada.item}" cadastrada com sucesso.`,
+          message: `Doação "${enriquecida.item}" cadastrada com sucesso.`,
         });
       }
       return true;
@@ -86,6 +101,7 @@ export default function App() {
     setFeedback(null);
     try {
       await excluirDoacao(id);
+      removerMetaDoacao(id);
       setDoacoes((prev) => prev.filter((item) => item.id !== id));
       if (editingDoacao?.id === id) {
         setEditingDoacao(null);
@@ -116,7 +132,7 @@ export default function App() {
     setFeedback(null);
     try {
       const encontrada = await buscarDoacaoPorId(idLimpo);
-      setDoacoes(encontrada ? [encontrada] : []);
+      setDoacoes(encontrada ? [enriquecerDoacao(encontrada)] : []);
     } catch (error) {
       setFeedback({
         type: "error",
@@ -134,13 +150,21 @@ export default function App() {
 
   const totalDoadores = new Set(
     doacoes
-      .map((item) =>
-        (item.doador || item.doadorInstituicao || item.instituicao || "")
-          .trim()
-          .toLowerCase()
-      )
+      .map((item) => (item.doador || "").trim().toLowerCase())
       .filter(Boolean)
   ).size;
+
+  const doacoesFiltradas = doacoes.filter((doacao) => {
+    const bateCategoria =
+      categoriaFiltro === "Todas" || doacao.categoria === categoriaFiltro;
+    const termo = buscaTexto.trim().toLowerCase();
+    const bateTexto =
+      !termo ||
+      (doacao.item || "").toLowerCase().includes(termo) ||
+      (doacao.doador || "").toLowerCase().includes(termo) ||
+      (doacao.descricao || "").toLowerCase().includes(termo);
+    return bateCategoria && bateTexto;
+  });
 
   return (
     <main style={{ maxWidth: "960px", margin: "0 auto", padding: "24px" }}>
@@ -173,10 +197,15 @@ export default function App() {
 
       {paginaAtiva === "inicio" ? (
         <HomePage
+          doacoes={doacoes}
           totalDoacoes={doacoes.length}
           totalItens={totalItens}
           totalDoadores={totalDoadores}
           onIrParaDoacoes={() => setPaginaAtiva("doacoes")}
+          onFiltrarCategoriaNaHome={(cat) => {
+            setCategoriaFiltro(cat);
+            setPaginaAtiva("doacoes");
+          }}
         />
       ) : (
         <>
@@ -190,16 +219,14 @@ export default function App() {
           </section>
 
           <section>
-            <div
-              style={{
-                display: "flex",
-                flexWrap: "wrap",
-                justifyContent: "space-between",
-                gap: "12px",
-                marginBottom: "16px",
-              }}
-            >
-              <h2>Doações cadastradas ({doacoes.length})</h2>
+            <div className="list-toolbar">
+              <h2>
+                Doações cadastradas ({doacoesFiltradas.length}
+                {doacoesFiltradas.length !== doacoes.length
+                  ? ` de ${doacoes.length}`
+                  : ""}
+                )
+              </h2>
 
               <form onSubmit={handleBuscarPorId} style={{ display: "flex", gap: "8px" }}>
                 <input
@@ -214,6 +241,8 @@ export default function App() {
                   type="button"
                   onClick={() => {
                     setSearchId("");
+                    setBuscaTexto("");
+                    setCategoriaFiltro("Todas");
                     carregarDados();
                   }}
                 >
@@ -222,10 +251,34 @@ export default function App() {
               </form>
             </div>
 
+            {/* Barra de pesquisa por texto e filtros por categoria */}
+            <div className="filter-bar">
+              <input
+                type="search"
+                className="filter-search-input"
+                placeholder="Filtrar por item, doador ou descrição..."
+                value={buscaTexto}
+                onChange={(e) => setBuscaTexto(e.target.value)}
+              />
+
+              <div className="category-chips" role="group" aria-label="Filtrar por categoria">
+                {["Todas", ...CATEGORIAS_DOACAO].map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    className={`chip-btn ${categoriaFiltro === cat ? "active" : ""}`}
+                    onClick={() => setCategoriaFiltro(cat)}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             {loading ? (
               <p>Carregando doações...</p>
-            ) : doacoes.length === 0 ? (
-              <p>Nenhuma doação encontrada no momento.</p>
+            ) : doacoesFiltradas.length === 0 ? (
+              <p>Nenhuma doação encontrada com os filtros atuais.</p>
             ) : (
               <div
                 style={{
@@ -234,11 +287,14 @@ export default function App() {
                   gap: "16px",
                 }}
               >
-                {doacoes.map((doacao) => (
+                {doacoesFiltradas.map((doacao) => (
                   <DoacaoCard
                     key={doacao.id}
                     doacao={doacao}
-                    onEdit={setEditingDoacao}
+                    onEdit={(item) => {
+                      setEditingDoacao(item);
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }}
                     onDelete={handleDeleteDoacao}
                     isDeleting={deletingId === doacao.id}
                   />
