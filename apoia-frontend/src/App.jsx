@@ -11,6 +11,10 @@ import { FeedbackBanner } from "./components/FeedbackBanner";
 import { DoacaoForm } from "./components/DoacaoForm";
 import { DoacaoCard } from "./components/DoacaoCard";
 import { HomePage } from "./components/HomePage";
+import { BeneficiariosPage } from "./components/BeneficiariosPage";
+import { InstituicoesPage } from "./components/InstituicoesPage";
+import { CampanhasPage } from "./components/CampanhasPage";
+import { SolicitacoesPage } from "./components/SolicitacoesPage";
 import {
   CATEGORIAS_DOACAO,
   enriquecerDoacao,
@@ -190,12 +194,40 @@ export default function App() {
           >
             Doações ({doacoes.length})
           </button>
+          <button
+            type="button"
+            className={`nav-btn ${paginaAtiva === "beneficiarios" ? "active" : ""}`}
+            onClick={() => setPaginaAtiva("beneficiarios")}
+          >
+            Beneficiários
+          </button>
+          <button
+            type="button"
+            className={`nav-btn ${paginaAtiva === "instituicoes" ? "active" : ""}`}
+            onClick={() => setPaginaAtiva("instituicoes")}
+          >
+            Instituições
+          </button>
+          <button
+            type="button"
+            className={`nav-btn ${paginaAtiva === "campanhas" ? "active" : ""}`}
+            onClick={() => setPaginaAtiva("campanhas")}
+          >
+            Campanhas
+          </button>
+          <button
+            type="button"
+            className={`nav-btn ${paginaAtiva === "solicitacoes" ? "active" : ""}`}
+            onClick={() => setPaginaAtiva("solicitacoes")}
+          >
+            Solicitações
+          </button>
         </nav>
       </header>
 
       <FeedbackBanner feedback={feedback} onClose={() => setFeedback(null)} />
 
-      {paginaAtiva === "inicio" ? (
+      {paginaAtiva === "inicio" && (
         <HomePage
           doacoes={doacoes}
           totalDoacoes={doacoes.length}
@@ -207,7 +239,22 @@ export default function App() {
             setPaginaAtiva("doacoes");
           }}
         />
-      ) : (
+      )}
+
+      {paginaAtiva === "beneficiarios" && <BeneficiariosPage />}
+
+      {paginaAtiva === "instituicoes" && <InstituicoesPage />}
+
+      {paginaAtiva === "campanhas" && (
+        <CampanhasPage
+          doacoes={doacoes}
+          onIrParaDoacoes={() => setPaginaAtiva("doacoes")}
+        />
+      )}
+
+      {paginaAtiva === "solicitacoes" && <SolicitacoesPage doacoes={doacoes} />}
+
+      {paginaAtiva === "doacoes" && (
         <>
           <section style={{ marginBottom: "28px" }}>
             <DoacaoForm
@@ -251,7 +298,6 @@ export default function App() {
               </form>
             </div>
 
-            {/* Barra de pesquisa por texto e filtros por categoria */}
             <div className="filter-bar">
               <input
                 type="search"

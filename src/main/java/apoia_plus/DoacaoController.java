@@ -1,39 +1,39 @@
-
 package apoia_plus;
 
-import java.util.ArrayList;
-import org.springframework.web.bind.annotation.CrossOrigin;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicLong;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/doacoes")
 @CrossOrigin(origins = "*")
 public class DoacaoController {
 
-    private final List<Doacao> doacoes = new ArrayList<>();
-    private final AtomicLong contador = new AtomicLong(1);
+    private final DoacaoRepository doacaoRepository;
+
+    public DoacaoController(DoacaoRepository doacaoRepository) {
+        this.doacaoRepository = doacaoRepository;
+    }
 
     @PostMapping
-    public Doacao cadastrar(@RequestBody Doacao doacao) {
-        doacao.setId(contador.getAndIncrement());
-        doacoes.add(doacao);
-        return doacao;
+    public ResponseEntity<Doacao> cadastrar(@Valid @RequestBody Doacao doacao) {
+        doacao.setId(null);
+        Doacao salva = doacaoRepository.save(doacao);
+        return ResponseEntity.status(HttpStatus.CREATED).body(salva);
     }
 
     @GetMapping
     public List<Doacao> listar() {
-        return doacoes;
+        return doacaoRepository.findAll();
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<Doacao> buscar(@PathVariable Long id) {
-        return doacoes.stream()
-                .filter(d -> d.getId().equals(id))
-                .findFirst()
+        return doacaoRepository.findById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
@@ -41,32 +41,25 @@ public class DoacaoController {
     @PutMapping("/{id}")
     public ResponseEntity<Doacao> atualizar(
             @PathVariable Long id,
-            @RequestBody Doacao dados) {
+            @Valid @RequestBody Doacao dados) {
 
-        for (Doacao doacao : doacoes) {
-            if (doacao.getId().equals(id)) {
-                doacao.setItem(dados.getItem());
-                doacao.setDescricao(dados.getDescricao());
-                doacao.setDoador(dados.getDoador());
-                doacao.setQuantidade(dados.getQuantidade());
-
-                return ResponseEntity.ok(doacao);
-            }
-        }
-
-        return ResponseEntity.notFound().build();
+        return doacaoRepository.findById(id)
+                .map(doacao -> {
+                    doacao.setItem(dados.getItem());
+                    doacao.setDescricao(dados.getDescricao());
+                    doacao.setDoador(dados.getDoador());
+                    doacao.setQuantidade(dados.getQuantidade());
+                    return ResponseEntity.ok(doacaoRepository.save(doacao));
+                })
+                .orElse(ResponseEntity.notFound().build());
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> excluir(@PathVariable Long id) {
-        boolean removido = doacoes.removeIf(
-                d -> d.getId().equals(id)
-        );
-
-        if (removido) {
-            return ResponseEntity.noContent().build();
+        if (!doacaoRepository.existsById(id)) {
+            return ResponseEntity.notFound().build();
         }
-
-        return ResponseEntity.notFound().build();
+        doacaoRepository.deleteById(id);
+        return ResponseEntity.noContent().build();
     }
 }
