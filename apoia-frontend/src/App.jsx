@@ -1,5 +1,13 @@
 import { useEffect, useState } from "react";
 import {
+  BrowserRouter,
+  NavLink,
+  Navigate,
+  Route,
+  Routes,
+  useNavigate,
+} from "react-router-dom";
+import {
   atualizarDoacao,
   buscarDoacaoPorId,
   cadastrarDoacao,
@@ -10,23 +18,21 @@ import {
 import { getAuthData } from "./services/api";
 import AuthPanel from "./components/AuthPanel";
 import { FeedbackBanner } from "./components/FeedbackBanner";
-import { DoacaoForm } from "./components/DoacaoForm";
-import { DoacaoCard } from "./components/DoacaoCard";
 import { HomePage } from "./components/HomePage";
+import { DoacoesPage } from "./components/DoacoesPage";
 import { BeneficiariosPage } from "./components/BeneficiariosPage";
 import { InstituicoesPage } from "./components/InstituicoesPage";
 import { CampanhasPage } from "./components/CampanhasPage";
 import { SolicitacoesPage } from "./components/SolicitacoesPage";
 import {
-  CATEGORIAS_DOACAO,
   enriquecerDoacao,
   removerMetaDoacao,
   salvarMetaDoacao,
 } from "./utils/doacaoMeta";
 
-export default function App() {
+function AppContent() {
+  const navigate = useNavigate();
   const [auth, setAuth] = useState(() => getAuthData());
-  const [paginaAtiva, setPaginaAtiva] = useState("inicio");
   const [doacoes, setDoacoes] = useState([]);
   const [apiStatus, setApiStatus] = useState("Verificando API...");
   const [loading, setLoading] = useState(true);
@@ -190,6 +196,8 @@ export default function App() {
     return bateCategoria && bateTexto;
   });
 
+  const navLinkClass = ({ isActive }) => `nav-btn ${isActive ? "active" : ""}`;
+
   return (
     <main style={{ maxWidth: "960px", margin: "0 auto", padding: "24px" }}>
       <header style={{ marginBottom: "20px" }}>
@@ -215,176 +223,98 @@ export default function App() {
         </div>
 
         <nav className="top-nav" aria-label="Navegação principal">
-          <button
-            type="button"
-            className={`nav-btn ${paginaAtiva === "inicio" ? "active" : ""}`}
-            onClick={() => setPaginaAtiva("inicio")}
-          >
+          <NavLink to="/" end className={navLinkClass}>
             Início
-          </button>
-          <button
-            type="button"
-            className={`nav-btn ${paginaAtiva === "doacoes" ? "active" : ""}`}
-            onClick={() => setPaginaAtiva("doacoes")}
-          >
+          </NavLink>
+          <NavLink to="/doacoes" className={navLinkClass}>
             Doações ({doacoes.length})
-          </button>
-          <button
-            type="button"
-            className={`nav-btn ${paginaAtiva === "beneficiarios" ? "active" : ""}`}
-            onClick={() => setPaginaAtiva("beneficiarios")}
-          >
+          </NavLink>
+          <NavLink to="/beneficiarios" className={navLinkClass}>
             Beneficiários
-          </button>
-          <button
-            type="button"
-            className={`nav-btn ${paginaAtiva === "instituicoes" ? "active" : ""}`}
-            onClick={() => setPaginaAtiva("instituicoes")}
-          >
+          </NavLink>
+          <NavLink to="/instituicoes" className={navLinkClass}>
             Instituições
-          </button>
-          <button
-            type="button"
-            className={`nav-btn ${paginaAtiva === "campanhas" ? "active" : ""}`}
-            onClick={() => setPaginaAtiva("campanhas")}
-          >
+          </NavLink>
+          <NavLink to="/campanhas" className={navLinkClass}>
             Campanhas
-          </button>
-          <button
-            type="button"
-            className={`nav-btn ${paginaAtiva === "solicitacoes" ? "active" : ""}`}
-            onClick={() => setPaginaAtiva("solicitacoes")}
-          >
+          </NavLink>
+          <NavLink to="/solicitacoes" className={navLinkClass}>
             Solicitações
-          </button>
+          </NavLink>
         </nav>
       </header>
 
       <FeedbackBanner feedback={feedback} onClose={() => setFeedback(null)} />
 
-      {paginaAtiva === "inicio" && (
-        <HomePage
-          doacoes={doacoes}
-          totalDoacoes={doacoes.length}
-          totalItens={totalItens}
-          totalDoadores={totalDoadores}
-          onIrParaDoacoes={() => setPaginaAtiva("doacoes")}
-          onFiltrarCategoriaNaHome={(cat) => {
-            setCategoriaFiltro(cat);
-            setPaginaAtiva("doacoes");
-          }}
-        />
-      )}
-
-      {paginaAtiva === "beneficiarios" && <BeneficiariosPage />}
-
-      {paginaAtiva === "instituicoes" && <InstituicoesPage />}
-
-      {paginaAtiva === "campanhas" && (
-        <CampanhasPage
-          doacoes={doacoes}
-          onIrParaDoacoes={() => setPaginaAtiva("doacoes")}
-        />
-      )}
-
-      {paginaAtiva === "solicitacoes" && <SolicitacoesPage doacoes={doacoes} />}
-
-      {paginaAtiva === "doacoes" && (
-        <>
-          <section style={{ marginBottom: "28px" }}>
-            <DoacaoForm
-              initialData={editingDoacao}
-              onSubmit={handleSaveDoacao}
-              onCancel={() => setEditingDoacao(null)}
-              isSubmitting={submitting}
+      <Routes>
+        <Route
+          path="/"
+          element={
+            <HomePage
+              doacoes={doacoes}
+              totalDoacoes={doacoes.length}
+              totalItens={totalItens}
+              totalDoadores={totalDoadores}
+              onIrParaDoacoes={() => navigate("/doacoes")}
+              onFiltrarCategoriaNaHome={(cat) => {
+                setCategoriaFiltro(cat);
+                navigate("/doacoes");
+              }}
             />
-          </section>
+          }
+        />
 
-          <section>
-            <div className="list-toolbar">
-              <h2>
-                Doações cadastradas ({doacoesFiltradas.length}
-                {doacoesFiltradas.length !== doacoes.length
-                  ? ` de ${doacoes.length}`
-                  : ""}
-                )
-              </h2>
+        <Route
+          path="/doacoes"
+          element={
+            <DoacoesPage
+              doacoes={doacoes}
+              doacoesFiltradas={doacoesFiltradas}
+              editingDoacao={editingDoacao}
+              setEditingDoacao={setEditingDoacao}
+              handleSaveDoacao={handleSaveDoacao}
+              submitting={submitting}
+              searchId={searchId}
+              setSearchId={setSearchId}
+              handleBuscarPorId={handleBuscarPorId}
+              buscaTexto={buscaTexto}
+              setBuscaTexto={setBuscaTexto}
+              categoriaFiltro={categoriaFiltro}
+              setCategoriaFiltro={setCategoriaFiltro}
+              carregarDados={carregarDados}
+              loading={loading}
+              handleDeleteDoacao={handleDeleteDoacao}
+              deletingId={deletingId}
+            />
+          }
+        />
 
-              <form onSubmit={handleBuscarPorId} style={{ display: "flex", gap: "8px" }}>
-                <input
-                  type="number"
-                  min="1"
-                  placeholder="Buscar por ID..."
-                  value={searchId}
-                  onChange={(e) => setSearchId(e.target.value)}
-                />
-                <button type="submit">Buscar</button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSearchId("");
-                    setBuscaTexto("");
-                    setCategoriaFiltro("Todas");
-                    carregarDados();
-                  }}
-                >
-                  Listar todas
-                </button>
-              </form>
-            </div>
+        <Route path="/beneficiarios" element={<BeneficiariosPage />} />
+        <Route path="/instituicoes" element={<InstituicoesPage />} />
+        <Route
+          path="/campanhas"
+          element={
+            <CampanhasPage
+              doacoes={doacoes}
+              onIrParaDoacoes={() => navigate("/doacoes")}
+            />
+          }
+        />
+        <Route
+          path="/solicitacoes"
+          element={<SolicitacoesPage doacoes={doacoes} />}
+        />
 
-            <div className="filter-bar">
-              <input
-                type="search"
-                className="filter-search-input"
-                placeholder="Filtrar por item, doador ou descrição..."
-                value={buscaTexto}
-                onChange={(e) => setBuscaTexto(e.target.value)}
-              />
-
-              <div className="category-chips" role="group" aria-label="Filtrar por categoria">
-                {["Todas", ...CATEGORIAS_DOACAO].map((cat) => (
-                  <button
-                    key={cat}
-                    type="button"
-                    className={`chip-btn ${categoriaFiltro === cat ? "active" : ""}`}
-                    onClick={() => setCategoriaFiltro(cat)}
-                  >
-                    {cat}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {loading ? (
-              <p>Carregando doações...</p>
-            ) : doacoesFiltradas.length === 0 ? (
-              <p>Nenhuma doação encontrada com os filtros atuais.</p>
-            ) : (
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))",
-                  gap: "16px",
-                }}
-              >
-                {doacoesFiltradas.map((doacao) => (
-                  <DoacaoCard
-                    key={doacao.id}
-                    doacao={doacao}
-                    onEdit={(item) => {
-                      setEditingDoacao(item);
-                      window.scrollTo({ top: 0, behavior: "smooth" });
-                    }}
-                    onDelete={handleDeleteDoacao}
-                    isDeleting={deletingId === doacao.id}
-                  />
-                ))}
-              </div>
-            )}
-          </section>
-        </>
-      )}
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
     </main>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AppContent />
+    </BrowserRouter>
   );
 }
