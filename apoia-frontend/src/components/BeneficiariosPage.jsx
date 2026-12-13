@@ -1,23 +1,9 @@
 import { useEffect, useState } from "react";
-
-const STORAGE_KEY = "apoia_plus_beneficiarios_v1";
-
-const INICIAL_BENEFICIARIOS = [
-  {
-    id: 1,
-    nome: "Família Souza Silva",
-    contato: "(98) 99123-4567",
-    regiao: "Vila Embratel",
-    necessidades: "Alimentos não perecíveis e kit de higiene",
-  },
-  {
-    id: 2,
-    nome: "Maria das Graças Pereira",
-    contato: "(98) 98876-5432",
-    regiao: "Coroadinho",
-    necessidades: "Agasalhos infantis e cobertores",
-  },
-];
+import {
+  cadastrarBeneficiario,
+  excluirBeneficiario,
+  listarBeneficiarios,
+} from "../services/modulosService";
 
 const FORM_VAZIO = {
   nome: "",
@@ -26,66 +12,82 @@ const FORM_VAZIO = {
   necessidades: "",
 };
 
-function carregarBeneficiarios() {
-  try {
-    const salvo = localStorage.getItem(STORAGE_KEY);
-    if (salvo) {
-      const parsed = JSON.parse(salvo);
-      if (Array.isArray(parsed)) return parsed;
-    }
-  } catch {
-    // Ignora erro de leitura do storage
-  }
-  return INICIAL_BENEFICIARIOS;
-}
-
 export function BeneficiariosPage() {
-  const [beneficiarios, setBeneficiarios] = useState(carregarBeneficiarios);
+  const [beneficiarios, setBeneficiarios] = useState([]);
   const [form, setForm] = useState(FORM_VAZIO);
   const [busca, setBusca] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
   const [aviso, setAviso] = useState("");
+  const [erro, setErro] = useState("");
+
+  async function carregarBeneficiarios() {
+    setLoading(true);
+    setErro("");
+    try {
+      const lista = await listarBeneficiarios();
+      setBeneficiarios(Array.isArray(lista) ? lista : []);
+    } catch (error) {
+      setErro(`Falha ao carregar beneficiários: ${error.message}`);
+    } finally {
+      setLoading(false);
+    }
+  }
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(beneficiarios));
-    } catch {
-      // Ignora erro de escrita no storage
-    }
-  }, [beneficiarios]);
+    carregarBeneficiarios();
+  }, []);
 
   function handleChange(event) {
     const { name, value } = event.target;
     setForm((prev) => ({ ...prev, [name]: value }));
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
-    const novo = {
-      id: Date.now(),
+    setErro("");
+    setAviso("");
+
+    const payload = {
       nome: form.nome.trim(),
       contato: form.contato.trim(),
       regiao: form.regiao.trim(),
       necessidades: form.necessidades.trim(),
     };
-    if (!novo.nome || !novo.regiao) return;
+    if (!payload.nome || !payload.regiao || !payload.necessidades) return;
 
-    setBeneficiarios((prev) => [novo, ...prev]);
-    setForm(FORM_VAZIO);
-    setAviso(`Beneficiário "${novo.nome}" cadastrado com sucesso.`);
+    setSubmitting(true);
+    try {
+      const criado = await cadastrarBeneficiario(payload);
+      setBeneficiarios((prev) => [criado, ...prev]);
+      setForm(FORM_VAZIO);
+      setAviso(`Beneficiário "${criado.nome}" cadastrado com sucesso.`);
+    } catch (error) {
+      setErro(`Não foi possível cadastrar: ${error.message}`);
+    } finally {
+      setSubmitting(false);
+    }
   }
 
-  function handleRemover(id) {
-    setBeneficiarios((prev) => prev.filter((item) => item.id !== id));
-    setAviso("Registro de beneficiário removido.");
+  async function handleRemover(id) {
+    setErro("");
+    setAviso("");
+    try {
+      await excluirBeneficiario(id);
+      setBeneficiarios((prev) => prev.filter((item) => item.id !== id));
+      setAviso("Registro de beneficiário removido.");
+    } catch (error) {
+      setErro(`Não foi possível remover: ${error.message}`);
+    }
   }
 
   const filtrados = beneficiarios.filter((b) => {
     const termo = busca.trim().toLowerCase();
     if (!termo) return true;
     return (
-      b.nome.toLowerCase().includes(termo) ||
-      b.regiao.toLowerCase().includes(termo) ||
-      b.necessidades.toLowerCase().includes(termo)
+      (b.nome || "").toLowerCase().includes(termo) ||
+      (b.regiao || "").toLowerCase().includes(termo) ||
+      (b.necessidades || "").toLowerCase().includes(termo)
     );
   });
 
@@ -102,6 +104,15 @@ export function BeneficiariosPage() {
           <div className="module-alert" role="status">
             <span>{aviso}</span>
             <button type="button" onClick={() => setAviso("")}>
+              ×
+            </button>
+          </div>
+        )}
+
+        {erro && (
+          <div className="module-alert module-alert-error" role="alert">
+            <span>{erro}</span>
+            <button type="button" onClick={() => setErro("")}>
               ×
             </button>
           </div>
@@ -160,7 +171,9 @@ export function BeneficiariosPage() {
           </div>
 
           <div>
-            <button type="submit">Cadastrar beneficiário</button>
+            <button type="submit" disabled={submitting}>
+              {submitting ? "Salvando..." : "Cadastrar beneficiário"}
+            </button>
           </div>
         </form>
       </section>
@@ -177,7 +190,9 @@ export function BeneficiariosPage() {
           />
         </div>
 
-        {filtrados.length === 0 ? (
+        {loading ? (
+          <p style={{ color: "#64748b" }}>Carregando beneficiários...</p>
+        ) : filtrados.length === 0 ? (
           <p style={{ color: "#64748b" }}>Nenhum beneficiário encontrado.</p>
         ) : (
           <div className="steps-grid">

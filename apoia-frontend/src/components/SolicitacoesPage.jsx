@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react";
-
-const STORAGE_KEY = "apoia_plus_solicitacoes_v1";
+import {
+  atualizarSolicitacao,
+  cadastrarSolicitacao,
+  excluirSolicitacao,
+  listarSolicitacoes,
+} from "../services/modulosService";
 
 const FORM_VAZIO = {
   doacaoId: "",
@@ -9,33 +13,31 @@ const FORM_VAZIO = {
   observacao: "",
 };
 
-function carregarSolicitacoes() {
-  try {
-    const salva = localStorage.getItem(STORAGE_KEY);
-    if (salva) {
-      const parsed = JSON.parse(salva);
-      if (Array.isArray(parsed)) return parsed;
-    }
-  } catch {
-    // Ignora erro de leitura do storage
-  }
-  return [];
-}
-
 export function SolicitacoesPage({ doacoes = [] }) {
   const disponiveis = doacoes.filter((d) => Number(d.quantidade) > 0);
-  const [solicitacoes, setSolicitacoes] = useState(carregarSolicitacoes);
+  const [solicitacoes, setSolicitacoes] = useState([]);
   const [form, setForm] = useState(FORM_VAZIO);
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
   const [aviso, setAviso] = useState("");
   const [erro, setErro] = useState("");
 
-  useEffect(() => {
+  async function carregarSolicitacoes() {
+    setLoading(true);
+    setErro("");
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(solicitacoes));
-    } catch {
-      // Ignora erro de escrita no storage
+      const lista = await listarSolicitacoes();
+      setSolicitacoes(Array.isArray(lista) ? lista : []);
+    } catch (error) {
+      setErro(`Falha ao carregar solicitações: ${error.message}`);
+    } finally {
+      setLoading(false);
     }
-  }, [solicitacoes]);
+  }
+
+  useEffect(() => {
+    carregarSolicitacoes();
+  }, []);
 
   useEffect(() => {
     if (!form.doacaoId && disponiveis.length > 0) {
@@ -56,7 +58,7 @@ export function SolicitacoesPage({ doacoes = [] }) {
     }));
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
     setErro("");
     setAviso("");
@@ -73,9 +75,8 @@ export function SolicitacoesPage({ doacoes = [] }) {
       return;
     }
 
-    const nova = {
-      id: Date.now(),
-      doacaoId: doacaoSelecionada.id,
+    const payload = {
+      doacaoId: Number(doacaoSelecionada.id),
       itemNome: doacaoSelecionada.item,
       categoria: doacaoSelecionada.categoria || "Outros",
       solicitante: form.solicitante.trim(),
@@ -85,31 +86,53 @@ export function SolicitacoesPage({ doacoes = [] }) {
       criadaEm: new Date().toLocaleDateString("pt-BR"),
     };
 
-    setSolicitacoes((prev) => [nova, ...prev]);
-    setForm((prev) => ({
-      ...FORM_VAZIO,
-      doacaoId: prev.doacaoId,
-    }));
-    setAviso(
-      `Solicitação de ${qtd} un. de "${nova.itemNome}" registrada como Pendente.`
-    );
+    setSubmitting(true);
+    try {
+      const criada = await cadastrarSolicitacao(payload);
+      setSolicitacoes((prev) => [criada, ...prev]);
+      setForm((prev) => ({
+        ...FORM_VAZIO,
+        doacaoId: prev.doacaoId,
+      }));
+      setAviso(
+        `Solicitação de ${qtd} un. de "${criada.itemNome}" registrada como Pendente.`
+      );
+    } catch (error) {
+      setErro(`Não foi possível registrar solicitação: ${error.message}`);
+    } finally {
+      setSubmitting(false);
+    }
   }
 
-  function handleAvancarStatus(id) {
+  async function handleAvancarStatus(solicitacao) {
     const ordem = ["Pendente", "Aprovada", "Entregue"];
-    setSolicitacoes((prev) =>
-      prev.map((s) => {
-        if (s.id !== id) return s;
-        const idx = ordem.indexOf(s.status);
-        const proximo = ordem[(idx + 1) % ordem.length];
-        return { ...s, status: proximo };
-      })
-    );
+    const idx = ordem.indexOf(solicitacao.status);
+    const proximo = ordem[(idx + 1) % ordem.length];
+
+    setErro("");
+    try {
+      const atualizada = await atualizarSolicitacao(solicitacao.id, {
+        ...solicitacao,
+        status: proximo,
+      });
+      setSolicitacoes((prev) =>
+        prev.map((s) => (s.id === solicitacao.id ? atualizada : s))
+      );
+    } catch (error) {
+      setErro(`Não foi possível atualizar o status: ${error.message}`);
+    }
   }
 
-  function handleRemover(id) {
-    setSolicitacoes((prev) => prev.filter((s) => s.id !== id));
-    setAviso("Solicitação removida.");
+  async function handleRemover(id) {
+    setErro("");
+    setAviso("");
+    try {
+      await excluirSolicitacao(id);
+      setSolicitacoes((prev) => prev.filter((s) => s.id !== id));
+      setAviso("Solicitação removida.");
+    } catch (error) {
+      setErro(`Não foi possível remover solicitação: ${error.message}`);
+    }
   }
 
   return (
@@ -203,7 +226,9 @@ export function SolicitacoesPage({ doacoes = [] }) {
             </div>
 
             <div>
-              <button type="submit">Registrar solicitação</button>
+              <button type="submit" disabled={submitting}>
+                {submitting ? "Registrando..." : "Registrar solicitação"}
+              </button>
             </div>
           </form>
         )}
@@ -212,7 +237,9 @@ export function SolicitacoesPage({ doacoes = [] }) {
       <section className="steps-section">
         <h3>Pedidos registrados ({solicitacoes.length})</h3>
 
-        {solicitacoes.length === 0 ? (
+        {loading ? (
+          <p style={{ color: "#64748b" }}>Carregando solicitações...</p>
+        ) : solicitacoes.length === 0 ? (
           <p style={{ color: "#64748b" }}>
             Nenhuma solicitação de ajuda registrada até o momento.
           </p>
@@ -255,7 +282,7 @@ export function SolicitacoesPage({ doacoes = [] }) {
                   <div style={{ display: "flex", gap: "8px" }}>
                     <button
                       type="button"
-                      onClick={() => handleAvancarStatus(sol.id)}
+                      onClick={() => handleAvancarStatus(sol)}
                     >
                       Avançar status
                     </button>

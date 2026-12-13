@@ -24,6 +24,10 @@ public class Doacao {
     @Column(nullable = false, length = 120)
     private String item;
 
+    @Size(max = 60, message = "A categoria deve ter no máximo 60 caracteres")
+    @Column(nullable = false, length = 60)
+    private String categoria;
+
     @Size(max = 500, message = "A descrição deve ter no máximo 500 caracteres")
     @Column(length = 500)
     private String descricao;
@@ -41,10 +45,11 @@ public class Doacao {
     public Doacao() {
     }
 
-    public Doacao(Long id, String item, String descricao,
+    public Doacao(Long id, String item, String categoria, String descricao,
                   String doador, Integer quantidade) {
         this.id = id;
         this.item = item;
+        this.categoria = categoria;
         this.descricao = descricao;
         this.doador = doador;
         this.quantidade = quantidade;
@@ -64,6 +69,14 @@ public class Doacao {
 
     public void setItem(String item) {
         this.item = item;
+    }
+
+    public String getCategoria() {
+        return categoria;
+    }
+
+    public void setCategoria(String categoria) {
+        this.categoria = categoria;
     }
 
     public String getDescricao() {

@@ -1,26 +1,10 @@
 import { useEffect, useState } from "react";
 import { CATEGORIAS_DOACAO } from "../utils/doacaoMeta";
-
-const STORAGE_KEY = "apoia_plus_campanhas_v1";
-
-const CAMPANHAS_INICIAIS = [
-  {
-    id: 1,
-    titulo: "Inverno Solidário",
-    categoria: "Roupas",
-    meta: 100,
-    arrecadadoExtra: 10,
-    descricao: "Arrecadação de agasalhos, cobertores e calçados para famílias em áreas de maior vulnerabilidade.",
-  },
-  {
-    id: 2,
-    titulo: "Prato Cheio na Comunidade",
-    categoria: "Alimentos",
-    meta: 150,
-    arrecadadoExtra: 20,
-    descricao: "Campanha contínua para montagem e entrega de cestas básicas e itens de alimentação.",
-  },
-];
+import {
+  cadastrarCampanha,
+  excluirCampanha,
+  listarCampanhas,
+} from "../services/modulosService";
 
 const FORM_VAZIO = {
   titulo: "",
@@ -29,31 +13,30 @@ const FORM_VAZIO = {
   descricao: "",
 };
 
-function carregarCampanhas() {
-  try {
-    const salva = localStorage.getItem(STORAGE_KEY);
-    if (salva) {
-      const parsed = JSON.parse(salva);
-      if (Array.isArray(parsed)) return parsed;
-    }
-  } catch {
-    // Ignora erro de leitura do storage
-  }
-  return CAMPANHAS_INICIAIS;
-}
-
 export function CampanhasPage({ doacoes = [], onIrParaDoacoes }) {
-  const [campanhas, setCampanhas] = useState(carregarCampanhas);
+  const [campanhas, setCampanhas] = useState([]);
   const [form, setForm] = useState(FORM_VAZIO);
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
   const [aviso, setAviso] = useState("");
+  const [erro, setErro] = useState("");
+
+  async function carregarCampanhas() {
+    setLoading(true);
+    setErro("");
+    try {
+      const lista = await listarCampanhas();
+      setCampanhas(Array.isArray(lista) ? lista : []);
+    } catch (error) {
+      setErro(`Falha ao carregar campanhas: ${error.message}`);
+    } finally {
+      setLoading(false);
+    }
+  }
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(campanhas));
-    } catch {
-      // Ignora erro de escrita no storage
-    }
-  }, [campanhas]);
+    carregarCampanhas();
+  }, []);
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -63,26 +46,43 @@ export function CampanhasPage({ doacoes = [], onIrParaDoacoes }) {
     }));
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
-    const nova = {
-      id: Date.now(),
+    setErro("");
+    setAviso("");
+
+    const payload = {
       titulo: form.titulo.trim(),
       categoria: form.categoria,
       meta: Math.max(1, Number(form.meta) || 1),
       arrecadadoExtra: 0,
       descricao: form.descricao.trim(),
     };
-    if (!nova.titulo) return;
+    if (!payload.titulo) return;
 
-    setCampanhas((prev) => [nova, ...prev]);
-    setForm(FORM_VAZIO);
-    setAviso(`Campanha "${nova.titulo}" criada com sucesso.`);
+    setSubmitting(true);
+    try {
+      const criada = await cadastrarCampanha(payload);
+      setCampanhas((prev) => [criada, ...prev]);
+      setForm(FORM_VAZIO);
+      setAviso(`Campanha "${criada.titulo}" criada com sucesso.`);
+    } catch (error) {
+      setErro(`Não foi possível criar campanha: ${error.message}`);
+    } finally {
+      setSubmitting(false);
+    }
   }
 
-  function handleRemover(id) {
-    setCampanhas((prev) => prev.filter((item) => item.id !== id));
-    setAviso("Campanha removida.");
+  async function handleRemover(id) {
+    setErro("");
+    setAviso("");
+    try {
+      await excluirCampanha(id);
+      setCampanhas((prev) => prev.filter((item) => item.id !== id));
+      setAviso("Campanha removida.");
+    } catch (error) {
+      setErro(`Não foi possível remover: ${error.message}`);
+    }
   }
 
   function calcularArrecadado(campanha) {
@@ -105,6 +105,15 @@ export function CampanhasPage({ doacoes = [], onIrParaDoacoes }) {
           <div className="module-alert" role="status">
             <span>{aviso}</span>
             <button type="button" onClick={() => setAviso("")}>
+              ×
+            </button>
+          </div>
+        )}
+
+        {erro && (
+          <div className="module-alert module-alert-error" role="alert">
+            <span>{erro}</span>
+            <button type="button" onClick={() => setErro("")}>
               ×
             </button>
           </div>
@@ -166,7 +175,9 @@ export function CampanhasPage({ doacoes = [], onIrParaDoacoes }) {
           </div>
 
           <div>
-            <button type="submit">Criar campanha</button>
+            <button type="submit" disabled={submitting}>
+              {submitting ? "Salvando..." : "Criar campanha"}
+            </button>
           </div>
         </form>
       </section>
@@ -174,7 +185,9 @@ export function CampanhasPage({ doacoes = [], onIrParaDoacoes }) {
       <section className="steps-section">
         <h3>Campanhas ativas ({campanhas.length})</h3>
 
-        {campanhas.length === 0 ? (
+        {loading ? (
+          <p style={{ color: "#64748b" }}>Carregando campanhas...</p>
+        ) : campanhas.length === 0 ? (
           <p style={{ color: "#64748b" }}>Nenhuma campanha cadastrada.</p>
         ) : (
           <div className="steps-grid">

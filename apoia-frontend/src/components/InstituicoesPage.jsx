@@ -1,23 +1,9 @@
 import { useEffect, useState } from "react";
-
-const STORAGE_KEY = "apoia_plus_instituicoes_v1";
-
-const INICIAL_INSTITUICOES = [
-  {
-    id: 1,
-    nome: "Casa de Acolhida Esperança",
-    endereco: "Rua das Flores, 240 - Centro",
-    atuacao: "Acolhimento e alimentação comunitária",
-    itensPrioritarios: "Alimentos não perecíveis, leite e material de limpeza",
-  },
-  {
-    id: 2,
-    nome: "Projeto Mãos que Aquecem",
-    endereco: "Av. Principal, 1080 - Tirirical",
-    atuacao: "Apoio social e distribuição de vestuário",
-    itensPrioritarios: "Agasalhos, cobertores e calçados",
-  },
-];
+import {
+  cadastrarInstituicao,
+  excluirInstituicao,
+  listarInstituicoes,
+} from "../services/modulosService";
 
 const FORM_VAZIO = {
   nome: "",
@@ -26,67 +12,85 @@ const FORM_VAZIO = {
   itensPrioritarios: "",
 };
 
-function carregarInstituicoes() {
-  try {
-    const salvo = localStorage.getItem(STORAGE_KEY);
-    if (salvo) {
-      const parsed = JSON.parse(salvo);
-      if (Array.isArray(parsed)) return parsed;
-    }
-  } catch {
-    // Ignora erro de leitura do storage
-  }
-  return INICIAL_INSTITUICOES;
-}
-
 export function InstituicoesPage() {
-  const [instituicoes, setInstituicoes] = useState(carregarInstituicoes);
+  const [instituicoes, setInstituicoes] = useState([]);
   const [form, setForm] = useState(FORM_VAZIO);
   const [busca, setBusca] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
   const [aviso, setAviso] = useState("");
+  const [erro, setErro] = useState("");
+
+  async function carregarInstituicoes() {
+    setLoading(true);
+    setErro("");
+    try {
+      const lista = await listarInstituicoes();
+      setInstituicoes(Array.isArray(lista) ? lista : []);
+    } catch (error) {
+      setErro(`Falha ao carregar instituições: ${error.message}`);
+    } finally {
+      setLoading(false);
+    }
+  }
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(instituicoes));
-    } catch {
-      // Ignora erro de escrita no storage
-    }
-  }, [instituicoes]);
+    carregarInstituicoes();
+  }, []);
 
   function handleChange(event) {
     const { name, value } = event.target;
     setForm((prev) => ({ ...prev, [name]: value }));
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
-    const nova = {
-      id: Date.now(),
+    setErro("");
+    setAviso("");
+
+    const payload = {
       nome: form.nome.trim(),
       endereco: form.endereco.trim(),
       atuacao: form.atuacao.trim(),
       itensPrioritarios: form.itensPrioritarios.trim(),
     };
-    if (!nova.nome || !nova.endereco) return;
+    if (!payload.nome || !payload.endereco || !payload.atuacao || !payload.itensPrioritarios) {
+      return;
+    }
 
-    setInstituicoes((prev) => [nova, ...prev]);
-    setForm(FORM_VAZIO);
-    setAviso(`Instituição "${nova.nome}" cadastrada com sucesso.`);
+    setSubmitting(true);
+    try {
+      const criada = await cadastrarInstituicao(payload);
+      setInstituicoes((prev) => [criada, ...prev]);
+      setForm(FORM_VAZIO);
+      setAviso(`Instituição "${criada.nome}" cadastrada com sucesso.`);
+    } catch (error) {
+      setErro(`Não foi possível cadastrar: ${error.message}`);
+    } finally {
+      setSubmitting(false);
+    }
   }
 
-  function handleRemover(id) {
-    setInstituicoes((prev) => prev.filter((item) => item.id !== id));
-    setAviso("Instituição removida.");
+  async function handleRemover(id) {
+    setErro("");
+    setAviso("");
+    try {
+      await excluirInstituicao(id);
+      setInstituicoes((prev) => prev.filter((item) => item.id !== id));
+      setAviso("Instituição removida.");
+    } catch (error) {
+      setErro(`Não foi possível remover: ${error.message}`);
+    }
   }
 
   const filtradas = instituicoes.filter((inst) => {
     const termo = busca.trim().toLowerCase();
     if (!termo) return true;
     return (
-      inst.nome.toLowerCase().includes(termo) ||
-      inst.endereco.toLowerCase().includes(termo) ||
-      inst.atuacao.toLowerCase().includes(termo) ||
-      inst.itensPrioritarios.toLowerCase().includes(termo)
+      (inst.nome || "").toLowerCase().includes(termo) ||
+      (inst.endereco || "").toLowerCase().includes(termo) ||
+      (inst.atuacao || "").toLowerCase().includes(termo) ||
+      (inst.itensPrioritarios || "").toLowerCase().includes(termo)
     );
   });
 
@@ -103,6 +107,15 @@ export function InstituicoesPage() {
           <div className="module-alert" role="status">
             <span>{aviso}</span>
             <button type="button" onClick={() => setAviso("")}>
+              ×
+            </button>
+          </div>
+        )}
+
+        {erro && (
+          <div className="module-alert module-alert-error" role="alert">
+            <span>{erro}</span>
+            <button type="button" onClick={() => setErro("")}>
               ×
             </button>
           </div>
@@ -162,7 +175,9 @@ export function InstituicoesPage() {
           </div>
 
           <div>
-            <button type="submit">Cadastrar instituição</button>
+            <button type="submit" disabled={submitting}>
+              {submitting ? "Salvando..." : "Cadastrar instituição"}
+            </button>
           </div>
         </form>
       </section>
@@ -179,7 +194,9 @@ export function InstituicoesPage() {
           />
         </div>
 
-        {filtradas.length === 0 ? (
+        {loading ? (
+          <p style={{ color: "#64748b" }}>Carregando instituições...</p>
+        ) : filtradas.length === 0 ? (
           <p style={{ color: "#64748b" }}>Nenhuma instituição encontrada.</p>
         ) : (
           <div className="steps-grid">

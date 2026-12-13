@@ -42,10 +42,34 @@ public class SecurityConfig {
                                 "/swagger-ui.html",
                                 "/h2-console/**")
                         .permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/doacoes/**").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/doacoes/**").authenticated()
-                        .requestMatchers(HttpMethod.PUT, "/api/doacoes/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/api/doacoes/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET,
+                                "/api/doacoes/**",
+                                "/api/beneficiarios/**",
+                                "/api/instituicoes/**",
+                                "/api/campanhas/**",
+                                "/api/solicitacoes/**")
+                        .permitAll()
+                        .requestMatchers(HttpMethod.POST,
+                                "/api/doacoes/**",
+                                "/api/beneficiarios/**",
+                                "/api/instituicoes/**",
+                                "/api/campanhas/**",
+                                "/api/solicitacoes/**")
+                        .authenticated()
+                        .requestMatchers(HttpMethod.PUT,
+                                "/api/doacoes/**",
+                                "/api/beneficiarios/**",
+                                "/api/instituicoes/**",
+                                "/api/campanhas/**",
+                                "/api/solicitacoes/**")
+                        .hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE,
+                                "/api/doacoes/**",
+                                "/api/beneficiarios/**",
+                                "/api/instituicoes/**",
+                                "/api/campanhas/**",
+                                "/api/solicitacoes/**")
+                        .hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/status").permitAll()
                         .anyRequest().authenticated())
                 .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))

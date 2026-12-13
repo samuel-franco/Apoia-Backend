@@ -19,9 +19,17 @@ public class DoacaoController {
         this.doacaoRepository = doacaoRepository;
     }
 
+    private String normalizarCategoria(String categoria) {
+        if (categoria == null || categoria.isBlank()) {
+            return "Outros";
+        }
+        return categoria.trim();
+    }
+
     @PostMapping
     public ResponseEntity<Doacao> cadastrar(@Valid @RequestBody Doacao doacao) {
         doacao.setId(null);
+        doacao.setCategoria(normalizarCategoria(doacao.getCategoria()));
         Doacao salva = doacaoRepository.save(doacao);
         return ResponseEntity.status(HttpStatus.CREATED).body(salva);
     }
@@ -46,6 +54,7 @@ public class DoacaoController {
         return doacaoRepository.findById(id)
                 .map(doacao -> {
                     doacao.setItem(dados.getItem());
+                    doacao.setCategoria(normalizarCategoria(dados.getCategoria()));
                     doacao.setDescricao(dados.getDescricao());
                     doacao.setDoador(dados.getDoador());
                     doacao.setQuantidade(dados.getQuantidade());
