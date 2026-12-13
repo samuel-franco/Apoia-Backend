@@ -7,6 +7,8 @@ import {
   listarDoacoes,
   verificarStatusApi,
 } from "./services/doacoesService";
+import { getAuthData } from "./services/api";
+import AuthPanel from "./components/AuthPanel";
 import { FeedbackBanner } from "./components/FeedbackBanner";
 import { DoacaoForm } from "./components/DoacaoForm";
 import { DoacaoCard } from "./components/DoacaoCard";
@@ -23,6 +25,7 @@ import {
 } from "./utils/doacaoMeta";
 
 export default function App() {
+  const [auth, setAuth] = useState(() => getAuthData());
   const [paginaAtiva, setPaginaAtiva] = useState("inicio");
   const [doacoes, setDoacoes] = useState([]);
   const [apiStatus, setApiStatus] = useState("Verificando API...");
@@ -61,6 +64,23 @@ export default function App() {
   useEffect(() => {
     carregarDados();
   }, []);
+
+  function handleAuthChange(novoAuth) {
+    setAuth(novoAuth);
+    if (novoAuth) {
+      const identificador = novoAuth.nome || novoAuth.name || novoAuth.email;
+      setFeedback({
+        type: "success",
+        message: `Sessão iniciada como ${identificador} (${novoAuth.role}).`,
+      });
+    } else {
+      setEditingDoacao(null);
+      setFeedback({
+        type: "info",
+        message: "Sessão encerrada.",
+      });
+    }
+  }
 
   async function handleSaveDoacao(payload, meta = {}) {
     setSubmitting(true);
@@ -173,11 +193,26 @@ export default function App() {
   return (
     <main style={{ maxWidth: "960px", margin: "0 auto", padding: "24px" }}>
       <header style={{ marginBottom: "20px" }}>
-        <h1>Apoia+</h1>
-        <p>Plataforma de assistência social e conexão de doações.</p>
-        <small>
-          <strong>Status da API:</strong> {apiStatus}
-        </small>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "flex-start",
+            gap: "16px",
+            flexWrap: "wrap",
+          }}
+        >
+          <div>
+            <h1>Apoia+</h1>
+            <p>Plataforma de assistência social e conexão de doações.</p>
+            <small>
+              <strong>Status da API:</strong> {apiStatus}
+              {auth ? ` • Perfil ativo: ${auth.role}` : " • Visitante (sem login)"}
+            </small>
+          </div>
+
+          <AuthPanel onAuthChange={handleAuthChange} />
+        </div>
 
         <nav className="top-nav" aria-label="Navegação principal">
           <button

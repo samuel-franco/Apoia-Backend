@@ -1,8 +1,27 @@
+import { getAuthData } from "./api";
+
 const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8080";
+
+function getAuthHeaders(extraHeaders = {}) {
+  const auth = getAuthData();
+  const headers = { ...extraHeaders };
+
+  if (auth?.token) {
+    headers["Authorization"] = `Bearer ${auth.token}`;
+  }
+
+  return headers;
+}
 
 async function parseResponse(response) {
   if (response.status === 204) {
     return null;
+  }
+
+  if (response.status === 401 || response.status === 403) {
+    throw new Error(
+      "Acesso negado (403). Faça login ou verifique se seu perfil tem permissão para esta ação."
+    );
   }
 
   const contentType = response.headers.get("content-type") || "";
@@ -39,7 +58,7 @@ export async function buscarDoacaoPorId(id) {
 export async function cadastrarDoacao(doacao) {
   const response = await fetch(`${BASE_URL}/api/doacoes`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: getAuthHeaders({ "Content-Type": "application/json" }),
     body: JSON.stringify(doacao),
   });
   return parseResponse(response);
@@ -48,7 +67,7 @@ export async function cadastrarDoacao(doacao) {
 export async function atualizarDoacao(id, doacao) {
   const response = await fetch(`${BASE_URL}/api/doacoes/${id}`, {
     method: "PUT",
-    headers: { "Content-Type": "application/json" },
+    headers: getAuthHeaders({ "Content-Type": "application/json" }),
     body: JSON.stringify(doacao),
   });
   return parseResponse(response);
@@ -57,6 +76,7 @@ export async function atualizarDoacao(id, doacao) {
 export async function excluirDoacao(id) {
   const response = await fetch(`${BASE_URL}/api/doacoes/${id}`, {
     method: "DELETE",
+    headers: getAuthHeaders(),
   });
   return parseResponse(response);
 }
