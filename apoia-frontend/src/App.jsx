@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import {
   BrowserRouter,
+  Link,
   NavLink,
   Navigate,
   Route,
   Routes,
+  useLocation,
   useNavigate,
 } from "react-router-dom";
 import {
@@ -18,6 +20,7 @@ import {
 import { getAuthData } from "./services/api";
 import AuthPanel from "./components/AuthPanel";
 import { FeedbackBanner } from "./components/FeedbackBanner";
+import { PageHeader } from "./components/PageHeader";
 import { HomePage } from "./components/HomePage";
 import { DoacoesPage } from "./components/DoacoesPage";
 import { BeneficiariosPage } from "./components/BeneficiariosPage";
@@ -29,6 +32,28 @@ import {
   removerMetaDoacao,
   salvarMetaDoacao,
 } from "./utils/doacaoMeta";
+
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [pathname]);
+  return null;
+}
+
+function ModulePage({ breadcrumbLabel, badge, title, subtitle, children }) {
+  return (
+    <div className="full-page">
+      <PageHeader
+        breadcrumbLabel={breadcrumbLabel}
+        badge={badge}
+        title={title}
+        subtitle={subtitle}
+      />
+      <div className="page-container">{children}</div>
+    </div>
+  );
+}
 
 function AppContent() {
   const navigate = useNavigate();
@@ -196,118 +221,181 @@ function AppContent() {
     return bateCategoria && bateTexto;
   });
 
-  const navLinkClass = ({ isActive }) => `nav-btn ${isActive ? "active" : ""}`;
+  const navLinkClass = ({ isActive }) =>
+    `site-nav-link ${isActive ? "active" : ""}`;
 
   return (
-    <main style={{ maxWidth: "960px", margin: "0 auto", padding: "24px" }}>
-      <header style={{ marginBottom: "20px" }}>
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "flex-start",
-            gap: "16px",
-            flexWrap: "wrap",
-          }}
-        >
-          <div>
-            <h1>Apoia+</h1>
-            <p>Plataforma de assistência social e conexão de doações.</p>
-            <small>
-              <strong>Status da API:</strong> {apiStatus}
-              {auth ? ` • Perfil ativo: ${auth.role}` : " • Visitante (sem login)"}
-            </small>
+    <div className="site-shell">
+      <ScrollToTop />
+
+      {/* Barra de navegação global (Navbar) */}
+      <header className="site-navbar">
+        <div className="site-navbar-inner">
+          <div className="site-brand-group">
+            <Link to="/" className="site-brand">
+              Apoia+
+            </Link>
+            <span className="site-api-pill" title="Estado da API">
+              {apiStatus}
+            </span>
           </div>
 
-          <AuthPanel onAuthChange={handleAuthChange} />
-        </div>
+          <nav className="site-nav" aria-label="Menu principal">
+            <NavLink to="/" end className={navLinkClass}>
+              Início
+            </NavLink>
+            <NavLink to="/doacoes" className={navLinkClass}>
+              Doações ({doacoes.length})
+            </NavLink>
+            <NavLink to="/beneficiarios" className={navLinkClass}>
+              Beneficiários
+            </NavLink>
+            <NavLink to="/instituicoes" className={navLinkClass}>
+              Instituições
+            </NavLink>
+            <NavLink to="/campanhas" className={navLinkClass}>
+              Campanhas
+            </NavLink>
+            <NavLink to="/solicitacoes" className={navLinkClass}>
+              Solicitações
+            </NavLink>
+          </nav>
 
-        <nav className="top-nav" aria-label="Navegação principal">
-          <NavLink to="/" end className={navLinkClass}>
-            Início
-          </NavLink>
-          <NavLink to="/doacoes" className={navLinkClass}>
-            Doações ({doacoes.length})
-          </NavLink>
-          <NavLink to="/beneficiarios" className={navLinkClass}>
-            Beneficiários
-          </NavLink>
-          <NavLink to="/instituicoes" className={navLinkClass}>
-            Instituições
-          </NavLink>
-          <NavLink to="/campanhas" className={navLinkClass}>
-            Campanhas
-          </NavLink>
-          <NavLink to="/solicitacoes" className={navLinkClass}>
-            Solicitações
-          </NavLink>
-        </nav>
+          <div className="site-auth-area">
+            <AuthPanel onAuthChange={handleAuthChange} />
+          </div>
+        </div>
       </header>
 
-      <FeedbackBanner feedback={feedback} onClose={() => setFeedback(null)} />
+      {feedback && (
+        <div className="page-container" style={{ paddingTop: "16px", paddingBottom: 0 }}>
+          <FeedbackBanner feedback={feedback} onClose={() => setFeedback(null)} />
+        </div>
+      )}
 
-      <Routes>
-        <Route
-          path="/"
-          element={
-            <HomePage
-              doacoes={doacoes}
-              totalDoacoes={doacoes.length}
-              totalItens={totalItens}
-              totalDoadores={totalDoadores}
-              onIrParaDoacoes={() => navigate("/doacoes")}
-              onFiltrarCategoriaNaHome={(cat) => {
-                setCategoriaFiltro(cat);
-                navigate("/doacoes");
-              }}
-            />
-          }
-        />
+      {/* Conteúdo principal de cada página */}
+      <main className="site-main">
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <div className="full-page">
+                <div className="page-container">
+                  <HomePage
+                    doacoes={doacoes}
+                    totalDoacoes={doacoes.length}
+                    totalItens={totalItens}
+                    totalDoadores={totalDoadores}
+                    onIrParaDoacoes={() => navigate("/doacoes")}
+                    onFiltrarCategoriaNaHome={(cat) => {
+                      setCategoriaFiltro(cat);
+                      navigate("/doacoes");
+                    }}
+                  />
+                </div>
+              </div>
+            }
+          />
 
-        <Route
-          path="/doacoes"
-          element={
-            <DoacoesPage
-              doacoes={doacoes}
-              doacoesFiltradas={doacoesFiltradas}
-              editingDoacao={editingDoacao}
-              setEditingDoacao={setEditingDoacao}
-              handleSaveDoacao={handleSaveDoacao}
-              submitting={submitting}
-              searchId={searchId}
-              setSearchId={setSearchId}
-              handleBuscarPorId={handleBuscarPorId}
-              buscaTexto={buscaTexto}
-              setBuscaTexto={setBuscaTexto}
-              categoriaFiltro={categoriaFiltro}
-              setCategoriaFiltro={setCategoriaFiltro}
-              carregarDados={carregarDados}
-              loading={loading}
-              handleDeleteDoacao={handleDeleteDoacao}
-              deletingId={deletingId}
-            />
-          }
-        />
+          <Route
+            path="/doacoes"
+            element={
+              <DoacoesPage
+                doacoes={doacoes}
+                doacoesFiltradas={doacoesFiltradas}
+                editingDoacao={editingDoacao}
+                setEditingDoacao={setEditingDoacao}
+                handleSaveDoacao={handleSaveDoacao}
+                submitting={submitting}
+                searchId={searchId}
+                setSearchId={setSearchId}
+                handleBuscarPorId={handleBuscarPorId}
+                buscaTexto={buscaTexto}
+                setBuscaTexto={setBuscaTexto}
+                categoriaFiltro={categoriaFiltro}
+                setCategoriaFiltro={setCategoriaFiltro}
+                carregarDados={carregarDados}
+                loading={loading}
+                handleDeleteDoacao={handleDeleteDoacao}
+                deletingId={deletingId}
+              />
+            }
+          />
 
-        <Route path="/beneficiarios" element={<BeneficiariosPage />} />
-        <Route path="/instituicoes" element={<InstituicoesPage />} />
-        <Route
-          path="/campanhas"
-          element={
-            <CampanhasPage
-              doacoes={doacoes}
-              onIrParaDoacoes={() => navigate("/doacoes")}
-            />
-          }
-        />
-        <Route
-          path="/solicitacoes"
-          element={<SolicitacoesPage doacoes={doacoes} />}
-        />
+          <Route
+            path="/beneficiarios"
+            element={
+              <ModulePage
+                breadcrumbLabel="Beneficiários"
+                badge="Cadastro Social"
+                title="Beneficiários"
+                subtitle="Cadastre e acompanhe famílias e pessoas atendidas pelos programas de assistência social."
+              >
+                <BeneficiariosPage />
+              </ModulePage>
+            }
+          />
 
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </main>
+          <Route
+            path="/instituicoes"
+            element={
+              <ModulePage
+                breadcrumbLabel="Instituições"
+                badge="Rede Parceira"
+                title="Instituições"
+                subtitle="Gerencie ONGs, abrigos e entidades parceiras responsáveis pela distribuição de doações."
+              >
+                <InstituicoesPage />
+              </ModulePage>
+            }
+          />
+
+          <Route
+            path="/campanhas"
+            element={
+              <ModulePage
+                breadcrumbLabel="Campanhas"
+                badge="Mobilização"
+                title="Campanhas Solidárias"
+                subtitle="Organize campanhas temáticas de arrecadação e acompanhe o engajamento da comunidade."
+              >
+                <CampanhasPage
+                  doacoes={doacoes}
+                  onIrParaDoacoes={() => navigate("/doacoes")}
+                />
+              </ModulePage>
+            }
+          />
+
+          <Route
+            path="/solicitacoes"
+            element={
+              <ModulePage
+                breadcrumbLabel="Solicitações"
+                badge="Atendimento"
+                title="Solicitações de Apoio"
+                subtitle="Registre e acompanhe pedidos de doação enviados por beneficiários e instituições."
+              >
+                <SolicitacoesPage doacoes={doacoes} />
+              </ModulePage>
+            }
+          />
+
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </main>
+
+      <footer className="site-footer">
+        <div className="page-container site-footer-inner">
+          <span>
+            <strong>Apoia+</strong> • Plataforma de assistência social e conexão de doações
+          </span>
+          <span>
+            {auth ? `Conectado como ${auth.role}` : "Modo visitante"}
+          </span>
+        </div>
+      </footer>
+    </div>
   );
 }
 
