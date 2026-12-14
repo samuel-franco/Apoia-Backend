@@ -956,3 +956,87 @@
   color: #991b1b;
   background: #fee2e2;
 }
+
+/* =========================================
+   LOGIN NA NAVBAR, AVISO DE SESSÃO E HOVER
+   AZUL NOS CARDS DE SERVIÇO
+   ========================================= */
+
+/* 1. Inputs e botões de login quando a sessão é encerrada */
+.site-auth-area form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.site-auth-area input[type="email"],
+.site-auth-area input[type="password"],
+.site-auth-area input[type="text"] {
+  background: #ffffff;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 7px 12px;
+  font-size: 0.85rem;
+  color: var(--text-main);
+  outline: none;
+  min-width: 150px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.site-auth-area input:focus {
+  border-color: var(--border-focus, #4f7df3);
+  box-shadow: 0 0 0 3px rgba(79, 125, 243, 0.16);
+}
+
+.site-auth-area button[type="submit"] {
+  background: linear-gradient(135deg, #4f7df3 0%, #3b69e2 100%);
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  padding: 7px 14px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(79, 125, 243, 0.25);
+  transition: transform 0.12s ease, filter 0.15s ease;
+}
+
+.site-auth-area button[type="submit"]:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+/* 2. Banner / alerta de "Sessão encerrada." */
+.session-banner,
+.feedback-banner,
+[role="alert"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: #f4f9e6;
+  color: #111827;
+  border: 1px solid #c8e963;
+  border-radius: 12px;
+  padding: 10px 16px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(17, 24, 39, 0.06);
+}
+
+/* 3. Ao passar o mouse nos outros cards de serviço, ficam azuis como o card Doações */
+.service-art-card:hover {
+  background: linear-gradient(180deg, #4f7df3 0%, #3b69e2 100%) !important;
+  border-color: #3b69e2 !important;
+  color: #ffffff !important;
+  transform: translateY(-3px);
+  box-shadow: 0 12px 24px -10px rgba(79, 125, 243, 0.42);
+}
+
+.service-art-card:hover h4 {
+  color: #ffffff !important;
+}
+
+.service-art-card:hover p {
+  color: rgba(255, 255, 255, 0.9) !important;
+}

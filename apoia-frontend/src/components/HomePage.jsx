@@ -1,22 +1,27 @@
-import { CATEGORIAS_DOACAO } from "../utils/doacaoMeta";
 import { Link } from "react-router-dom";
 import { ServiceArtwork } from "./ServiceArtwork";
 
+function mapCategoriaToArtType(categoria) {
+  const normalizada = (categoria || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+
+  if (normalizada.includes("alimento")) return "alimentos";
+  if (normalizada.includes("roupa")) return "roupas";
+  if (normalizada.includes("higien")) return "higiene";
+  if (normalizada.includes("movel")) return "moveis";
+  return "outros";
+}
+
 export function HomePage({
   doacoes,
-  totalDoacoes,
-  totalItens,
-  totalDoadores,
   onIrParaDoacoes,
-  onFiltrarCategoriaNaHome,
 }) {
-  const destaques = doacoes.filter((d) => Number(d.quantidade) > 0).slice(0, 3);
-
-  const resumoCategorias = CATEGORIAS_DOACAO.map((cat) => {
-    const itensCat = doacoes.filter((d) => d.categoria === cat);
-    const unidades = itensCat.reduce((acc, d) => acc + (Number(d.quantidade) || 0), 0);
-    return { categoria: cat, registros: itensCat.length, unidades };
-  });
+  const listaDoacoes = Array.isArray(doacoes) ? doacoes : [];
+  const destaques = listaDoacoes
+    .filter((d) => Number(d.quantidade) > 0)
+    .slice(0, 3);
 
   return (
     <div className="home-container">
@@ -40,7 +45,6 @@ export function HomePage({
         </div>
       </section>
 
-      {/* Indicadores sociais em tempo real */}
       {/* Serviços com arte temática */}
       <section className="steps-section">
         <div className="section-header-inline">
@@ -49,7 +53,7 @@ export function HomePage({
         </div>
 
         <div className="services-art-grid">
-          <Link to="/doacoes" className="service-art-card is-featured">
+          <Link to="/doacoes" className="service-art-card">
             <ServiceArtwork type="doacoes" size={64} />
             <div>
               <h4>Doações</h4>
@@ -90,7 +94,7 @@ export function HomePage({
           </Link>
         </div>
       </section>
-      
+
       {/* Destaques Disponíveis */}
       <section className="steps-section">
         <div className="section-header-inline">
@@ -109,9 +113,15 @@ export function HomePage({
           <div className="steps-grid">
             {destaques.map((doacao) => (
               <div key={doacao.id} className="step-card">
-                <div className="doacao-card-badges">
-                  <span className="badge-categoria">{doacao.categoria}</span>
-                  <span className="badge-qtd">{doacao.quantidade} un.</span>
+                <div className="doacao-card-top">
+                  <ServiceArtwork
+                    type={mapCategoriaToArtType(doacao.categoria)}
+                    size={52}
+                  />
+                  <div className="doacao-card-badges">
+                    <span className="badge-categoria">{doacao.categoria}</span>
+                    <span className="badge-qtd">{doacao.quantidade} un.</span>
+                  </div>
                 </div>
                 <h4>{doacao.item}</h4>
                 <p>

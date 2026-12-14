@@ -5,8 +5,8 @@ export default function AuthPanel({ onAuthChange }) {
   const [auth, setAuth] = useState(() => getAuthData());
   const [modoCadastro, setModoCadastro] = useState(false);
   const [nome, setNome] = useState("");
-  const [email, setEmail] = useState("samuel@apoiaplus.com");
-  const [senha, setSenha] = useState("123");
+  const [email, setEmail] = useState("");
+  const [senha, setSenha] = useState("");
   const [erro, setErro] = useState("");
   const [carregando, setCarregando] = useState(false);
 
