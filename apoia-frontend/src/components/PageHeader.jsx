@@ -4,15 +4,16 @@ export function PageHeader({ title, subtitle, breadcrumbLabel, badge, actions })
   return (
     <section className="page-hero">
       <div className="page-hero-inner">
-        <nav className="breadcrumb" aria-label="Caminho da página">
-          <Link to="/">Início</Link>
+        <div className="page-top-bar">
+          <Link to="/" className="back-home-btn">
+            <span aria-hidden="true">←</span>
+            <span>Voltar para o Início</span>
+          </Link>
+
           {breadcrumbLabel && (
-            <>
-              <span>/</span>
-              <span>{breadcrumbLabel}</span>
-            </>
+            <span className="current-route-label">{breadcrumbLabel}</span>
           )}
-        </nav>
+        </div>
 
         <div className="page-hero-row">
           <div>
