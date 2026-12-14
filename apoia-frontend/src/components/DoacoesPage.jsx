@@ -24,7 +24,7 @@ export function DoacoesPage({
   deletingId,
 }) {
   return (
-    <div className="full-page">
+    <div className="full-page doacoes-page">
       <PageHeader
         breadcrumbLabel="Doações"
         badge="Gestão de Recursos"

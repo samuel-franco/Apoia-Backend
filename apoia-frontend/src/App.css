@@ -1222,3 +1222,104 @@ body,
   border-color: var(--primary, #4f7df3) !important;
   box-shadow: 0 0 0 3px rgba(79, 125, 243, 0.14) !important;
 }
+
+/* =========================================
+   AJUSTES EDITORIAIS — PÁGINA BENEFICIÁRIOS
+   ========================================= */
+.full-page .entity-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.full-page .badge-regiao {
+  display: inline-flex;
+  align-items: center;
+  background: var(--accent-lime, #c8e963);
+  color: var(--text-main, #111827);
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.full-page .entity-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.full-page .entity-card-body h4 {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--text-main, #111827);
+}
+
+.full-page .entity-card-body p {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--text-secondary, #4b5563);
+}
+
+/* Garante que o campo de busca ao lado de "Beneficiários cadastrados" tenha largura confortável */
+.full-page .list-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.full-page .list-toolbar input[type="search"],
+.full-page .list-toolbar input[type="text"],
+.full-page .list-toolbar input[type="number"] {
+  background: var(--bg-subtle, #f8fafc) !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 12px !important;
+  padding: 9px 14px !important;
+  font-size: 0.88rem !important;
+  color: var(--text-main, #111827) !important;
+  outline: none !important;
+  min-width: 220px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.full-page .list-toolbar input:focus {
+  background: #ffffff !important;
+  border-color: var(--primary, #4f7df3) !important;
+  box-shadow: 0 0 0 3px rgba(79, 125, 243, 0.14) !important;
+}
+
+/* =========================================
+   MESMO TOM DE AZUL DO CABEÇALHO EM TODAS AS PÁGINAS
+   ========================================= */
+.full-page .page-hero,
+.full-page .page-hero-inner {
+  background: #e8eef5 !important;
+  border-color: #dbe4f0 !important;
+}
+
+.doacoes-page {
+  gap: 0;
+}
+
+.doacoes-page .page-hero {
+  margin-bottom: 24px;
+}
+
+.doacoes-page {
+  gap: 0;
+}
+
+.doacoes-page .page-hero {
+  margin-bottom: 0;
+}
+
+.doacoes-page .page-container {
+  padding-top: 24px;
+}

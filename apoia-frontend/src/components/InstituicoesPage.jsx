@@ -43,7 +43,9 @@ export function InstituicoesPage({
           item.nome,
           item.endereco,
           item.areaAtuacao,
+          item.area_atuacao,
           item.itensPrioritarios,
+          item.itens_prioritarios,
         ]
           .filter(Boolean)
           .some((campo) => String(campo).toLowerCase().includes(termo));
@@ -58,149 +60,159 @@ export function InstituicoesPage({
   };
 
   return (
-    <div className="full-page">
+    <>
       <PageHeader
         breadcrumbLabel="Instituições"
         badge="Rede Parceira"
         title="Instituições"
-        subtitle="Gerencie ONGs, abrigos e entidades parceiras responsáveis pela distribuição de doações."
+        subtitle="Cadastre ONGs, abrigos e centros parceiros com endereço, área de atuação e itens prioritários."
         actions={<ServiceArtwork type="instituicoes" size={76} />}
       />
 
-      <div className="page-container">
-        <section>
-          <h2>
-            {editingId
-              ? "Editar Instituição"
-              : "Cadastro de Instituições e Pontos de Coleta"}
-          </h2>
-          <p>
-            Cadastre ONGs, abrigos e centros parceiros com endereço, área de
-            atuação e itens prioritários.
-          </p>
+      <section>
+        <h2>
+          {editingId ? "Editar Instituição" : "Cadastro de Instituições"}
+        </h2>
+        <p>
+          Cadastre ONGs, abrigos e centros parceiros com endereço, área de
+          atuação e itens prioritários.
+        </p>
 
-          <form onSubmit={onFormSubmit}>
-            <label>
-              Nome da Instituição *
-              <input
-                type="text"
-                required
-                placeholder="Ex.: Abrigo Luz do Amanhã"
-                value={currentForm.nome || ""}
-                onChange={(e) =>
-                  updateForm((prev) => ({
-                    ...(prev ?? EMPTY_FORM),
-                    nome: e.target.value,
-                  }))
-                }
-              />
-            </label>
-
-            <label>
-              Endereço / Ponto de Coleta *
-              <input
-                type="text"
-                required
-                placeholder="Ex.: Rua 10, nº 55 - Bairro Centro"
-                value={currentForm.endereco || ""}
-                onChange={(e) =>
-                  updateForm((prev) => ({
-                    ...(prev ?? EMPTY_FORM),
-                    endereco: e.target.value,
-                  }))
-                }
-              />
-            </label>
-
-            <label>
-              Área de Atuação *
-              <input
-                type="text"
-                required
-                placeholder="Ex.: Assistência alimentar, apoio infantil, idosos"
-                value={currentForm.areaAtuacao || ""}
-                onChange={(e) =>
-                  updateForm((prev) => ({
-                    ...(prev ?? EMPTY_FORM),
-                    areaAtuacao: e.target.value,
-                  }))
-                }
-              />
-            </label>
-
-            <label>
-              Itens Prioritários *
-              <input
-                type="text"
-                required
-                placeholder="Ex.: Cestas básicas, fraldas, cobertores"
-                value={currentForm.itensPrioritarios || ""}
-                onChange={(e) =>
-                  updateForm((prev) => ({
-                    ...(prev ?? EMPTY_FORM),
-                    itensPrioritarios: e.target.value,
-                  }))
-                }
-              />
-            </label>
-
-            <div className="form-actions">
-              <button type="submit" disabled={submitting}>
-                {submitting
-                  ? "Salvando..."
-                  : editingId
-                    ? "Atualizar instituição"
-                    : "Cadastrar instituição"}
-              </button>
-
-              {editingId && typeof handleCancelEdit === "function" && (
-                <button type="button" onClick={handleCancelEdit}>
-                  Cancelar
-                </button>
-              )}
-            </div>
-          </form>
-        </section>
-
-        <section>
-          <div className="list-toolbar">
-            <h2>
-              Instituições parceiras ({listaExibida.length}
-              {listaExibida.length !== listaBase.length
-                ? ` de ${listaBase.length}`
-                : ""}
-              )
-            </h2>
-
+        <form onSubmit={onFormSubmit}>
+          <label>
+            Nome da Instituição *
             <input
-              type="search"
-              placeholder="Buscar por nome, endereço ou área..."
-              value={currentBusca}
-              onChange={(e) => updateBusca(e.target.value)}
+              type="text"
+              required
+              placeholder="Ex.: Abrigo Luz do Amanhã"
+              value={currentForm.nome || ""}
+              onChange={(e) =>
+                updateForm((prev) => ({
+                  ...(prev ?? EMPTY_FORM),
+                  nome: e.target.value,
+                }))
+              }
             />
-          </div>
+          </label>
 
-          {loading ? (
-            <p>Carregando instituições...</p>
-          ) : listaExibida.length === 0 ? (
-            <p>Nenhuma instituição encontrada.</p>
-          ) : (
-            <div className="cards-grid">
-              {listaExibida.map((item, idx) => (
+          <label>
+            Endereço / Ponto de Coleta *
+            <input
+              type="text"
+              required
+              placeholder="Ex.: Rua 10, nº 55 - Bairro Centro"
+              value={currentForm.endereco || ""}
+              onChange={(e) =>
+                updateForm((prev) => ({
+                  ...(prev ?? EMPTY_FORM),
+                  endereco: e.target.value,
+                }))
+              }
+            />
+          </label>
+
+          <label>
+            Área de Atuação *
+            <input
+              type="text"
+              required
+              placeholder="Ex.: Assistência alimentar, apoio infantil, idosos"
+              value={currentForm.areaAtuacao ?? currentForm.area_atuacao ?? ""}
+              onChange={(e) =>
+                updateForm((prev) => ({
+                  ...(prev ?? EMPTY_FORM),
+                  areaAtuacao: e.target.value,
+                }))
+              }
+            />
+          </label>
+
+          <label>
+            Itens Prioritários *
+            <input
+              type="text"
+              required
+              placeholder="Ex.: Cestas básicas, fraldas, cobertores"
+              value={
+                currentForm.itensPrioritarios ??
+                currentForm.itens_prioritarios ??
+                ""
+              }
+              onChange={(e) =>
+                updateForm((prev) => ({
+                  ...(prev ?? EMPTY_FORM),
+                  itensPrioritarios: e.target.value,
+                }))
+              }
+            />
+          </label>
+
+          <div className="form-actions">
+            <button type="submit" disabled={submitting}>
+              {submitting
+                ? "Salvando..."
+                : editingId
+                  ? "Atualizar instituição"
+                  : "Cadastrar instituição"}
+            </button>
+
+            {editingId && typeof handleCancelEdit === "function" && (
+              <button type="button" onClick={handleCancelEdit}>
+                Cancelar
+              </button>
+            )}
+          </div>
+        </form>
+      </section>
+
+      <section>
+        <div className="list-toolbar">
+          <h2>
+            Instituições parceiras ({listaExibida.length}
+            {listaExibida.length !== listaBase.length
+              ? ` de ${listaBase.length}`
+              : ""}
+            )
+          </h2>
+
+          <input
+            type="search"
+            placeholder="Buscar por nome, endereço ou área..."
+            value={currentBusca}
+            onChange={(e) => updateBusca(e.target.value)}
+          />
+        </div>
+
+        {loading ? (
+          <p>Carregando instituições...</p>
+        ) : listaExibida.length === 0 ? (
+          <p>Nenhuma instituição encontrada.</p>
+        ) : (
+          <div className="cards-grid">
+            {listaExibida.map((item, idx) => {
+              const area = item.areaAtuacao || item.area_atuacao || "";
+              const itens =
+                item.itensPrioritarios || item.itens_prioritarios || "";
+
+              return (
                 <article key={item.id ?? idx} className="entity-card">
                   <div className="entity-card-top">
                     <ServiceArtwork type="instituicoes" size={54} />
-                    <span className="badge-area">{item.areaAtuacao}</span>
+                    {area && <span className="badge-area">{area}</span>}
                   </div>
 
                   <div className="entity-card-body">
                     <h4>{item.nome}</h4>
-                    <p>
-                      <strong>Endereço:</strong> {item.endereco}
-                    </p>
-                    <p>
-                      <strong>Prioridades:</strong> {item.itensPrioritarios}
-                    </p>
+                    {item.endereco && (
+                      <p>
+                        <strong>Endereço:</strong> {item.endereco}
+                      </p>
+                    )}
+                    {itens && (
+                      <p>
+                        <strong>Itens prioritários:</strong> {itens}
+                      </p>
+                    )}
                   </div>
 
                   <div className="card-actions">
@@ -220,11 +232,11 @@ export function InstituicoesPage({
                     )}
                   </div>
                 </article>
-              ))}
-            </div>
-          )}
-        </section>
-      </div>
-    </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
+    </>
   );
 }

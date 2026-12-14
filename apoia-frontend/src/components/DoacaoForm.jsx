@@ -51,10 +51,15 @@ export function DoacaoForm({ initialData, onSubmit, onCancel, isSubmitting }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} style={{ display: "grid", gap: "12px" }}>
-      <h2>{initialData ? `Editar Doação #${initialData.id}` : "Nova Doação"}</h2>
+    <>
+      <h2>
+        {initialData ? `Editar Doação #${initialData.id}` : "Nova Doação"}
+      </h2>
+      <p>
+        Preencha os dados do item solidário para disponibilizar no catálogo.
+      </p>
 
-      <div className="form-row-2">
+      <form onSubmit={handleSubmit}>
         <label>
           Item *
           <input
@@ -81,9 +86,7 @@ export function DoacaoForm({ initialData, onSubmit, onCancel, isSubmitting }) {
             ))}
           </select>
         </label>
-      </div>
 
-      <div className="form-row-2">
         <label>
           Doador / Instituição *
           <input
@@ -107,34 +110,34 @@ export function DoacaoForm({ initialData, onSubmit, onCancel, isSubmitting }) {
             onChange={handleChange}
           />
         </label>
-      </div>
 
-      <label>
-        Descrição
-        <textarea
-          name="descricao"
-          rows="3"
-          placeholder="Detalhes do item, validade, tamanho ou observações"
-          value={form.descricao}
-          onChange={handleChange}
-        />
-      </label>
+        <label className="full-width">
+          Descrição
+          <textarea
+            name="descricao"
+            rows="3"
+            placeholder="Detalhes do item, validade, tamanho ou observações"
+            value={form.descricao}
+            onChange={handleChange}
+          />
+        </label>
 
-      <div style={{ display: "flex", gap: "8px" }}>
-        <button type="submit" disabled={isSubmitting}>
-          {isSubmitting
-            ? "Salvando..."
-            : initialData
-              ? "Salvar alterações"
-              : "Cadastrar doação"}
-        </button>
-
-        {initialData && (
-          <button type="button" onClick={onCancel} disabled={isSubmitting}>
-            Cancelar edição
+        <div className="form-actions">
+          <button type="submit" disabled={isSubmitting}>
+            {isSubmitting
+              ? "Salvando..."
+              : initialData
+                ? "Salvar alterações"
+                : "Cadastrar doação"}
           </button>
-        )}
-      </div>
-    </form>
+
+          {initialData && (
+            <button type="button" onClick={onCancel} disabled={isSubmitting}>
+              Cancelar edição
+            </button>
+          )}
+        </div>
+      </form>
+    </>
   );
 }

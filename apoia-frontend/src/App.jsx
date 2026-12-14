@@ -260,17 +260,20 @@ function AppContent() {
         </div>
       </header>
 
-      {feedback && (
-        <div
-          className="page-container"
-          style={{ paddingTop: "16px", paddingBottom: 0 }}
-        >
-          <FeedbackBanner feedback={feedback} onClose={() => setFeedback(null)} />
-        </div>
-      )}
-
       {/* Conteúdo principal de cada página */}
       <main className="site-main">
+        {feedback && (
+          <div
+            className="page-container"
+            style={{ paddingTop: "12px", paddingBottom: 0 }}
+          >
+            <FeedbackBanner
+              feedback={feedback}
+              onClose={() => setFeedback(null)}
+            />
+          </div>
+        )}
+
         <Routes>
           <Route
             path="/"
@@ -296,25 +299,27 @@ function AppContent() {
           <Route
             path="/doacoes"
             element={
-              <DoacoesPage
-                doacoes={doacoes}
-                doacoesFiltradas={doacoesFiltradas}
-                editingDoacao={editingDoacao}
-                setEditingDoacao={setEditingDoacao}
-                handleSaveDoacao={handleSaveDoacao}
-                submitting={submitting}
-                searchId={searchId}
-                setSearchId={setSearchId}
-                handleBuscarPorId={handleBuscarPorId}
-                buscaTexto={buscaTexto}
-                setBuscaTexto={setBuscaTexto}
-                categoriaFiltro={categoriaFiltro}
-                setCategoriaFiltro={setCategoriaFiltro}
-                carregarDados={carregarDados}
-                loading={loading}
-                handleDeleteDoacao={handleDeleteDoacao}
-                deletingId={deletingId}
-              />
+              <ModulePage>
+                <DoacoesPage
+                  doacoes={doacoes}
+                  doacoesFiltradas={doacoesFiltradas}
+                  editingDoacao={editingDoacao}
+                  setEditingDoacao={setEditingDoacao}
+                  handleSaveDoacao={handleSaveDoacao}
+                  submitting={submitting}
+                  searchId={searchId}
+                  setSearchId={setSearchId}
+                  handleBuscarPorId={handleBuscarPorId}
+                  buscaTexto={buscaTexto}
+                  setBuscaTexto={setBuscaTexto}
+                  categoriaFiltro={categoriaFiltro}
+                  setCategoriaFiltro={setCategoriaFiltro}
+                  carregarDados={carregarDados}
+                  loading={loading}
+                  handleDeleteDoacao={handleDeleteDoacao}
+                  deletingId={deletingId}
+                />
+              </ModulePage>
             }
           />
 
