@@ -1,36 +1,46 @@
+import { ServiceArtwork } from "./ServiceArtwork";
+
+function mapCategoriaToArtType(categoria) {
+  const normalizada = (categoria || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+
+  if (normalizada.includes("alimento")) return "alimentos";
+  if (normalizada.includes("roupa")) return "roupas";
+  if (normalizada.includes("higien")) return "higiene";
+  if (normalizada.includes("movel")) return "moveis";
+  return "outros";
+}
+
 export function DoacaoCard({ doacao, onEdit, onDelete, isDeleting }) {
-  const disponivel = Number(doacao.quantidade) > 0 && doacao.status !== "ENTREGUE";
+  const artType = mapCategoriaToArtType(doacao.categoria);
 
   return (
     <article className="doacao-card">
-      <div>
+      <div className="doacao-card-top">
+        <ServiceArtwork type={artType} size={56} />
         <div className="doacao-card-badges">
           <span className="badge-categoria">{doacao.categoria || "Outros"}</span>
-          <span className={`badge-status ${disponivel ? "disponivel" : "indisponivel"}`}>
-            {disponivel ? "Disponível" : "Indisponível"}
-          </span>
+          <span className="badge-qtd">{doacao.quantidade ?? 0} un.</span>
         </div>
-
-        <div className="doacao-card-header">
-          <strong>{doacao.item}</strong>
-          <span className="badge-qtd">{doacao.quantidade} un.</span>
-        </div>
-
-        <p className="doacao-card-doador">
-          <strong>Doador:</strong> {doacao.doador}
-        </p>
-
-        {doacao.descricao && (
-          <p className="doacao-card-desc">{doacao.descricao}</p>
-        )}
       </div>
 
-      <div className="doacao-card-footer">
-        <small className="doacao-card-id">ID #{doacao.id}</small>
-        <div style={{ display: "flex", gap: "8px" }}>
+      <div className="doacao-card-body">
+        <h4>{doacao.item}</h4>
+        <p>
+          <strong>Doador:</strong> {doacao.doador}
+        </p>
+        {doacao.descricao && <p className="doacao-desc">{doacao.descricao}</p>}
+      </div>
+
+      <div className="card-actions">
+        {onEdit && (
           <button type="button" onClick={() => onEdit(doacao)}>
             Editar
           </button>
+        )}
+        {onDelete && (
           <button
             type="button"
             onClick={() => onDelete(doacao.id)}
@@ -38,7 +48,7 @@ export function DoacaoCard({ doacao, onEdit, onDelete, isDeleting }) {
           >
             {isDeleting ? "Excluindo..." : "Excluir"}
           </button>
-        </div>
+        )}
       </div>
     </article>
   );

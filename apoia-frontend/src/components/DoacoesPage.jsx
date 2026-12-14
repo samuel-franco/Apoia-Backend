@@ -1,6 +1,7 @@
 import { PageHeader } from "./PageHeader";
 import { DoacaoForm } from "./DoacaoForm";
 import { DoacaoCard } from "./DoacaoCard";
+import { ServiceArtwork } from "./ServiceArtwork";
 import { CATEGORIAS_DOACAO } from "../utils/doacaoMeta";
 
 export function DoacoesPage({
@@ -29,10 +30,11 @@ export function DoacoesPage({
         badge="Gestão de Recursos"
         title="Doações"
         subtitle="Cadastre novos itens, acompanhe a disponibilidade e gerencie as doações registradas na plataforma."
+        actions={<ServiceArtwork type="doacoes" size={76} />}
       />
 
       <div className="page-container">
-        <section style={{ marginBottom: "32px" }}>
+        <section>
           <DoacaoForm
             initialData={editingDoacao}
             onSubmit={handleSaveDoacao}
@@ -51,10 +53,7 @@ export function DoacoesPage({
               )
             </h2>
 
-            <form
-              onSubmit={handleBuscarPorId}
-              style={{ display: "flex", gap: "8px" }}
-            >
+            <form onSubmit={handleBuscarPorId}>
               <input
                 type="number"
                 min="1"
@@ -111,13 +110,7 @@ export function DoacoesPage({
           ) : doacoesFiltradas.length === 0 ? (
             <p>Nenhuma doação encontrada com os filtros atuais.</p>
           ) : (
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))",
-                gap: "16px",
-              }}
-            >
+            <div className="cards-grid">
               {doacoesFiltradas.map((doacao) => (
                 <DoacaoCard
                   key={doacao.id}

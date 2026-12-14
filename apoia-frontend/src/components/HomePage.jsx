@@ -1,4 +1,6 @@
 import { CATEGORIAS_DOACAO } from "../utils/doacaoMeta";
+import { Link } from "react-router-dom";
+import { ServiceArtwork } from "./ServiceArtwork";
 
 export function HomePage({
   doacoes,
@@ -39,51 +41,56 @@ export function HomePage({
       </section>
 
       {/* Indicadores sociais em tempo real */}
-      <section className="metrics-grid">
-        <div className="metric-card">
-          <span className="metric-label">Registros Ativos</span>
-          <strong className="metric-value">{totalDoacoes}</strong>
-          <small>Doações cadastradas na plataforma</small>
-        </div>
-
-        <div className="metric-card">
-          <span className="metric-label">Itens Disponíveis</span>
-          <strong className="metric-value">{totalItens}</strong>
-          <small>Unidades somadas para distribuição</small>
-        </div>
-
-        <div className="metric-card">
-          <span className="metric-label">Doadores Participantes</span>
-          <strong className="metric-value">{totalDoadores}</strong>
-          <small>Pessoas ou instituições engajadas</small>
-        </div>
-      </section>
-
-      {/* Resumo por Categoria */}
+      {/* Serviços com arte temática */}
       <section className="steps-section">
         <div className="section-header-inline">
-          <h3>Doações por Categoria</h3>
-          <button type="button" className="link-action" onClick={onIrParaDoacoes}>
-            Ver catálogo completo →
-          </button>
+          <h3>Serviços da Plataforma</h3>
+          <span className="section-caption">Acesso rápido por módulo</span>
         </div>
 
-        <div className="category-summary-grid">
-          {resumoCategorias.map((item) => (
-            <button
-              key={item.categoria}
-              type="button"
-              className="category-pill-card"
-              onClick={() => onFiltrarCategoriaNaHome(item.categoria)}
-            >
-              <span className="cat-name">{item.categoria}</span>
-              <strong className="cat-units">{item.unidades} un.</strong>
-              <small>{item.registros} registro(s)</small>
-            </button>
-          ))}
+        <div className="services-art-grid">
+          <Link to="/doacoes" className="service-art-card is-featured">
+            <ServiceArtwork type="doacoes" size={64} />
+            <div>
+              <h4>Doações</h4>
+              <p>Cadastre itens essenciais e controle o estoque disponível.</p>
+            </div>
+          </Link>
+
+          <Link to="/beneficiarios" className="service-art-card">
+            <ServiceArtwork type="beneficiarios" size={64} />
+            <div>
+              <h4>Beneficiários</h4>
+              <p>Acompanhe famílias atendidas, regiões e prioridades.</p>
+            </div>
+          </Link>
+
+          <Link to="/instituicoes" className="service-art-card">
+            <ServiceArtwork type="instituicoes" size={64} />
+            <div>
+              <h4>Instituições</h4>
+              <p>Gerencie ONGs, abrigos e pontos de coleta parceiros.</p>
+            </div>
+          </Link>
+
+          <Link to="/campanhas" className="service-art-card">
+            <ServiceArtwork type="campanhas" size={64} />
+            <div>
+              <h4>Campanhas Solidárias</h4>
+              <p>Crie campanhas temáticas e acompanhe metas de arrecadação.</p>
+            </div>
+          </Link>
+
+          <Link to="/solicitacoes" className="service-art-card">
+            <ServiceArtwork type="solicitacoes" size={64} />
+            <div>
+              <h4>Solicitações</h4>
+              <p>Registre e acompanhe pedidos de apoio de forma organizada.</p>
+            </div>
+          </Link>
         </div>
       </section>
-
+      
       {/* Destaques Disponíveis */}
       <section className="steps-section">
         <div className="section-header-inline">

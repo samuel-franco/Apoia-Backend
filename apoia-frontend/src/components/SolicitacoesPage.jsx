@@ -1,301 +1,294 @@
-import { useEffect, useState } from "react";
-import {
-  atualizarSolicitacao,
-  cadastrarSolicitacao,
-  excluirSolicitacao,
-  listarSolicitacoes,
-} from "../services/modulosService";
+import { useState } from "react";
+import { PageHeader } from "./PageHeader";
+import { ServiceArtwork } from "./ServiceArtwork";
 
-const FORM_VAZIO = {
+const EMPTY_FORM = {
   doacaoId: "",
   solicitante: "",
-  quantidadeSolicitada: 1,
+  tipoSolicitante: "Beneficiário",
+  quantidade: 1,
   observacao: "",
 };
 
-export function SolicitacoesPage({ doacoes = [] }) {
-  const disponiveis = doacoes.filter((d) => Number(d.quantidade) > 0);
-  const [solicitacoes, setSolicitacoes] = useState([]);
-  const [form, setForm] = useState(FORM_VAZIO);
-  const [loading, setLoading] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
-  const [aviso, setAviso] = useState("");
-  const [erro, setErro] = useState("");
+export function SolicitacoesPage({
+  solicitacoes,
+  doacoes,
+  formData,
+  setFormData,
+  handleSubmit,
+  handleStatusChange,
+  handleDelete,
+  busca,
+  setBusca,
+  loading = false,
+  submitting = false,
+  deletingId = null,
+}) {
+  const [localForm, setLocalForm] = useState(EMPTY_FORM);
+  const [localBusca, setLocalBusca] = useState("");
 
-  async function carregarSolicitacoes() {
-    setLoading(true);
-    setErro("");
-    try {
-      const lista = await listarSolicitacoes();
-      setSolicitacoes(Array.isArray(lista) ? lista : []);
-    } catch (error) {
-      setErro(`Falha ao carregar solicitações: ${error.message}`);
-    } finally {
-      setLoading(false);
-    }
-  }
+  const currentForm = formData ?? localForm;
+  const updateForm = setFormData ?? setLocalForm;
+  const currentBusca = busca ?? localBusca;
+  const updateBusca = setBusca ?? setLocalBusca;
 
-  useEffect(() => {
-    carregarSolicitacoes();
-  }, []);
+  const listaSolicitacoes = Array.isArray(solicitacoes) ? solicitacoes : [];
+  const listaDoacoes = Array.isArray(doacoes) ? doacoes : [];
 
-  useEffect(() => {
-    if (!form.doacaoId && disponiveis.length > 0) {
-      setForm((prev) => ({ ...prev, doacaoId: String(disponiveis[0].id) }));
-    }
-  }, [disponiveis, form.doacaoId]);
-
-  const doacaoSelecionada = disponiveis.find(
-    (d) => String(d.id) === String(form.doacaoId)
+  const doacoesDisponiveis = listaDoacoes.filter(
+    (d) => Number(d.quantidade ?? 0) > 0
   );
 
-  function handleChange(event) {
-    const { name, value } = event.target;
-    setErro("");
-    setForm((prev) => ({
-      ...prev,
-      [name]: name === "quantidadeSolicitada" ? Number(value) : value,
-    }));
-  }
+  const solicitacoesFiltradas = listaSolicitacoes.filter((pedido) => {
+    const termo = currentBusca.trim().toLowerCase();
+    if (!termo) return true;
+    const itemNome =
+      pedido.doacaoItem || pedido.item || pedido.doacao?.item || "";
+    const solicitanteNome =
+      pedido.solicitante || pedido.nomeSolicitante || "";
+    const statusNome = pedido.status || "";
+    return [itemNome, solicitanteNome, statusNome, pedido.observacao]
+      .filter(Boolean)
+      .some((campo) => String(campo).toLowerCase().includes(termo));
+  });
 
-  async function handleSubmit(event) {
-    event.preventDefault();
-    setErro("");
-    setAviso("");
-
-    if (!doacaoSelecionada) {
-      setErro("Selecione um item disponível no catálogo.");
-      return;
+  const onFormSubmit = (e) => {
+    if (typeof handleSubmit === "function") {
+      handleSubmit(e);
+    } else {
+      e.preventDefault();
     }
+  };
 
-    const qtd = Number(form.quantidadeSolicitada);
-    const maxQtd = Number(doacaoSelecionada.quantidade) || 1;
-    if (!qtd || qtd < 1 || qtd > maxQtd) {
-      setErro(`Informe uma quantidade entre 1 e ${maxQtd} unidades.`);
-      return;
+  const getStatusClass = (status) => {
+    const s = (status || "Pendente").toLowerCase();
+    if (s.includes("aprov") || s.includes("entreg") || s.includes("conclu")) {
+      return "badge-status is-approved";
     }
-
-    const payload = {
-      doacaoId: Number(doacaoSelecionada.id),
-      itemNome: doacaoSelecionada.item,
-      categoria: doacaoSelecionada.categoria || "Outros",
-      solicitante: form.solicitante.trim(),
-      quantidadeSolicitada: qtd,
-      observacao: form.observacao.trim(),
-      status: "Pendente",
-      criadaEm: new Date().toLocaleDateString("pt-BR"),
-    };
-
-    setSubmitting(true);
-    try {
-      const criada = await cadastrarSolicitacao(payload);
-      setSolicitacoes((prev) => [criada, ...prev]);
-      setForm((prev) => ({
-        ...FORM_VAZIO,
-        doacaoId: prev.doacaoId,
-      }));
-      setAviso(
-        `Solicitação de ${qtd} un. de "${criada.itemNome}" registrada como Pendente.`
-      );
-    } catch (error) {
-      setErro(`Não foi possível registrar solicitação: ${error.message}`);
-    } finally {
-      setSubmitting(false);
+    if (s.includes("recus") || s.includes("cancel") || s.includes("negad")) {
+      return "badge-status is-rejected";
     }
-  }
-
-  async function handleAvancarStatus(solicitacao) {
-    const ordem = ["Pendente", "Aprovada", "Entregue"];
-    const idx = ordem.indexOf(solicitacao.status);
-    const proximo = ordem[(idx + 1) % ordem.length];
-
-    setErro("");
-    try {
-      const atualizada = await atualizarSolicitacao(solicitacao.id, {
-        ...solicitacao,
-        status: proximo,
-      });
-      setSolicitacoes((prev) =>
-        prev.map((s) => (s.id === solicitacao.id ? atualizada : s))
-      );
-    } catch (error) {
-      setErro(`Não foi possível atualizar o status: ${error.message}`);
-    }
-  }
-
-  async function handleRemover(id) {
-    setErro("");
-    setAviso("");
-    try {
-      await excluirSolicitacao(id);
-      setSolicitacoes((prev) => prev.filter((s) => s.id !== id));
-      setAviso("Solicitação removida.");
-    } catch (error) {
-      setErro(`Não foi possível remover solicitação: ${error.message}`);
-    }
-  }
+    return "badge-status is-pending";
+  };
 
   return (
-    <div className="home-container">
-      <section className="steps-section">
-        <h2>Solicitações de Ajuda</h2>
-        <p style={{ color: "#475569", marginBottom: "16px" }}>
-          Beneficiários ou instituições podem solicitar itens disponíveis no
-          catálogo de doações para análise e entrega.
-        </p>
+    <div className="full-page">
+      <PageHeader
+        breadcrumbLabel="Solicitações"
+        badge="Atendimento"
+        title="Solicitações de Apoio"
+        subtitle="Registre e acompanhe pedidos de doação enviados por beneficiários e instituições."
+        actions={<ServiceArtwork type="solicitacoes" size={76} />}
+      />
 
-        {aviso && (
-          <div className="module-alert" role="status">
-            <span>{aviso}</span>
-            <button type="button" onClick={() => setAviso("")}>
-              ×
-            </button>
-          </div>
-        )}
-
-        {erro && (
-          <div className="module-alert module-alert-error" role="alert">
-            <span>{erro}</span>
-            <button type="button" onClick={() => setErro("")}>
-              ×
-            </button>
-          </div>
-        )}
-
-        {disponiveis.length === 0 ? (
-          <p style={{ color: "#64748b" }}>
-            Não há doações disponíveis no momento para solicitar. Cadastre uma
-            doação na aba <strong>Doações</strong> primeiro.
+      <div className="page-container">
+        <section>
+          <h2>Solicitações de Ajuda</h2>
+          <p>
+            Beneficiários ou instituições podem solicitar itens disponíveis no
+            catálogo de doações para análise e entrega.
           </p>
-        ) : (
-          <form onSubmit={handleSubmit} className="module-form">
-            <div className="form-row-2">
+
+          {doacoesDisponiveis.length === 0 ? (
+            <p className="empty-hint">
+              Não há doações disponíveis no momento para solicitar. Cadastre uma
+              doação na aba <strong>Doações</strong> primeiro.
+            </p>
+          ) : (
+            <form onSubmit={onFormSubmit}>
               <label>
                 Item Disponível *
                 <select
-                  name="doacaoId"
-                  value={form.doacaoId}
-                  onChange={handleChange}
+                  required
+                  value={currentForm.doacaoId ?? ""}
+                  onChange={(e) =>
+                    updateForm((prev) => ({
+                      ...(prev ?? EMPTY_FORM),
+                      doacaoId: e.target.value,
+                    }))
+                  }
                 >
-                  {disponiveis.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.item} ({d.quantidade} un. disponíveis — {d.categoria})
+                  <option value="">Selecione uma doação...</option>
+                  {doacoesDisponiveis.map((doacao) => (
+                    <option key={doacao.id} value={doacao.id}>
+                      {doacao.item} ({doacao.categoria}) — {doacao.quantidade}{" "}
+                      un. disponíveis
                     </option>
                   ))}
                 </select>
               </label>
 
               <label>
-                Beneficiário ou Instituição Solicitante *
+                Solicitante (Família ou Instituição) *
                 <input
                   type="text"
-                  name="solicitante"
                   required
-                  placeholder="Ex.: Família Souza ou Casa de Acolhida"
-                  value={form.solicitante}
-                  onChange={handleChange}
+                  placeholder="Ex.: Família Silva ou Abrigo Esperança"
+                  value={currentForm.solicitante || ""}
+                  onChange={(e) =>
+                    updateForm((prev) => ({
+                      ...(prev ?? EMPTY_FORM),
+                      solicitante: e.target.value,
+                    }))
+                  }
                 />
               </label>
-            </div>
 
-            <div className="form-row-2">
               <label>
-                Quantidade Solicitada (máx.:{" "}
-                {doacaoSelecionada ? doacaoSelecionada.quantidade : 1}) *
+                Tipo de Solicitante *
+                <select
+                  value={currentForm.tipoSolicitante || "Beneficiário"}
+                  onChange={(e) =>
+                    updateForm((prev) => ({
+                      ...(prev ?? EMPTY_FORM),
+                      tipoSolicitante: e.target.value,
+                    }))
+                  }
+                >
+                  <option value="Beneficiário">Beneficiário</option>
+                  <option value="Instituição">Instituição</option>
+                </select>
+              </label>
+
+              <label>
+                Quantidade Solicitada *
                 <input
                   type="number"
-                  name="quantidadeSolicitada"
                   min="1"
-                  max={doacaoSelecionada ? doacaoSelecionada.quantidade : 1}
                   required
-                  value={form.quantidadeSolicitada}
-                  onChange={handleChange}
+                  value={currentForm.quantidade ?? 1}
+                  onChange={(e) =>
+                    updateForm((prev) => ({
+                      ...(prev ?? EMPTY_FORM),
+                      quantidade: Number(e.target.value),
+                    }))
+                  }
                 />
               </label>
 
               <label>
-                Observação / Urgência
-                <input
-                  type="text"
-                  name="observacao"
-                  placeholder="Ex.: Família com crianças, entrega no fim da tarde"
-                  value={form.observacao}
-                  onChange={handleChange}
+                Observação
+                <textarea
+                  placeholder="Detalhes de entrega, urgência ou observações"
+                  value={currentForm.observacao || ""}
+                  onChange={(e) =>
+                    updateForm((prev) => ({
+                      ...(prev ?? EMPTY_FORM),
+                      observacao: e.target.value,
+                    }))
+                  }
                 />
               </label>
-            </div>
 
-            <div>
-              <button type="submit" disabled={submitting}>
-                {submitting ? "Registrando..." : "Registrar solicitação"}
-              </button>
-            </div>
-          </form>
-        )}
-      </section>
+              <div className="form-actions">
+                <button type="submit" disabled={submitting}>
+                  {submitting ? "Enviando..." : "Registrar solicitação"}
+                </button>
+              </div>
+            </form>
+          )}
+        </section>
 
-      <section className="steps-section">
-        <h3>Pedidos registrados ({solicitacoes.length})</h3>
+        <section>
+          <div className="list-toolbar">
+            <h2>
+              Pedidos registrados ({solicitacoesFiltradas.length}
+              {solicitacoesFiltradas.length !== listaSolicitacoes.length
+                ? ` de ${listaSolicitacoes.length}`
+                : ""}
+              )
+            </h2>
 
-        {loading ? (
-          <p style={{ color: "#64748b" }}>Carregando solicitações...</p>
-        ) : solicitacoes.length === 0 ? (
-          <p style={{ color: "#64748b" }}>
-            Nenhuma solicitação de ajuda registrada até o momento.
-          </p>
-        ) : (
-          <div className="steps-grid">
-            {solicitacoes.map((sol) => (
-              <article key={sol.id} className="doacao-card">
-                <div>
-                  <div className="doacao-card-badges">
-                    <span className="badge-categoria">{sol.categoria}</span>
-                    <span
-                      className={`badge-status ${
-                        sol.status === "Entregue" ? "disponivel" : "indisponivel"
-                      }`}
-                    >
-                      {sol.status}
-                    </span>
-                  </div>
-
-                  <div className="doacao-card-header">
-                    <strong>{sol.itemNome}</strong>
-                    <span className="badge-qtd">
-                      {sol.quantidadeSolicitada} un.
-                    </span>
-                  </div>
-
-                  <p className="doacao-card-doador">
-                    <strong>Solicitante:</strong> {sol.solicitante}
-                  </p>
-
-                  {sol.observacao && (
-                    <p className="doacao-card-desc">
-                      <strong>Obs.:</strong> {sol.observacao}
-                    </p>
-                  )}
-                </div>
-
-                <div className="doacao-card-footer">
-                  <small className="doacao-card-id">{sol.criadaEm}</small>
-                  <div style={{ display: "flex", gap: "8px" }}>
-                    <button
-                      type="button"
-                      onClick={() => handleAvancarStatus(sol)}
-                    >
-                      Avançar status
-                    </button>
-                    <button type="button" onClick={() => handleRemover(sol.id)}>
-                      Excluir
-                    </button>
-                  </div>
-                </div>
-              </article>
-            ))}
+            <input
+              type="search"
+              placeholder="Buscar por item, solicitante ou status..."
+              value={currentBusca}
+              onChange={(e) => updateBusca(e.target.value)}
+            />
           </div>
-        )}
-      </section>
+
+          {loading ? (
+            <p>Carregando solicitações...</p>
+          ) : solicitacoesFiltradas.length === 0 ? (
+            <p>Nenhuma solicitação de ajuda registrada até o momento.</p>
+          ) : (
+            <div className="cards-grid">
+              {solicitacoesFiltradas.map((pedido, idx) => {
+                const statusAtual = pedido.status || "Pendente";
+                const itemTitulo =
+                  pedido.doacaoItem ||
+                  pedido.item ||
+                  pedido.doacao?.item ||
+                  `Doação #${pedido.doacaoId ?? ""}`;
+                const nomeSolicitante =
+                  pedido.solicitante || pedido.nomeSolicitante || "Solicitante";
+
+                return (
+                  <article key={pedido.id ?? idx} className="entity-card">
+                    <div className="entity-card-top">
+                      <ServiceArtwork type="solicitacoes" size={54} />
+                      <span className={getStatusClass(statusAtual)}>
+                        {statusAtual}
+                      </span>
+                    </div>
+
+                    <div className="entity-card-body">
+                      <h4>{itemTitulo}</h4>
+                      <p>
+                        <strong>Solicitante:</strong> {nomeSolicitante}
+                        {pedido.tipoSolicitante
+                          ? ` (${pedido.tipoSolicitante})`
+                          : ""}
+                      </p>
+                      {pedido.quantidade !== undefined && (
+                        <p>
+                          <strong>Quantidade:</strong> {pedido.quantidade} un.
+                        </p>
+                      )}
+                      {pedido.observacao && (
+                        <p className="doacao-desc">{pedido.observacao}</p>
+                      )}
+                    </div>
+
+                    <div className="card-actions">
+                      {typeof handleStatusChange === "function" && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleStatusChange(pedido.id, "APROVADA")
+                            }
+                          >
+                            Aprovar
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleStatusChange(pedido.id, "RECUSADA")
+                            }
+                          >
+                            Recusar
+                          </button>
+                        </>
+                      )}
+
+                      {typeof handleDelete === "function" && (
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(pedido.id)}
+                          disabled={deletingId === pedido.id}
+                        >
+                          {deletingId === pedido.id ? "Excluindo..." : "Excluir"}
+                        </button>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

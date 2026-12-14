@@ -1,164 +1,156 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { PageHeader } from "./PageHeader";
+import { ServiceArtwork } from "./ServiceArtwork";
 import { CATEGORIAS_DOACAO } from "../utils/doacaoMeta";
-import {
-  cadastrarCampanha,
-  excluirCampanha,
-  listarCampanhas,
-} from "../services/modulosService";
 
-const FORM_VAZIO = {
+const EMPTY_FORM = {
   titulo: "",
+  nome: "",
   categoria: "Alimentos",
-  meta: 50,
+  metaUnidades: 50,
   descricao: "",
 };
 
-export function CampanhasPage({ doacoes = [], onIrParaDoacoes }) {
-  const [campanhas, setCampanhas] = useState([]);
-  const [form, setForm] = useState(FORM_VAZIO);
-  const [loading, setLoading] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
-  const [aviso, setAviso] = useState("");
-  const [erro, setErro] = useState("");
+export function CampanhasPage({
+  campanhas,
+  doacoes,
+  formData,
+  setFormData,
+  editingId,
+  handleSubmit,
+  handleCancelEdit,
+  handleEdit,
+  handleDelete,
+  busca,
+  setBusca,
+  loading = false,
+  submitting = false,
+  deletingId = null,
+}) {
+  const [localForm, setLocalForm] = useState(EMPTY_FORM);
+  const [localBusca, setLocalBusca] = useState("");
 
-  async function carregarCampanhas() {
-    setLoading(true);
-    setErro("");
-    try {
-      const lista = await listarCampanhas();
-      setCampanhas(Array.isArray(lista) ? lista : []);
-    } catch (error) {
-      setErro(`Falha ao carregar campanhas: ${error.message}`);
-    } finally {
-      setLoading(false);
+  const currentForm = formData ?? localForm;
+  const updateForm = setFormData ?? setLocalForm;
+  const currentBusca = busca ?? localBusca;
+  const updateBusca = setBusca ?? setLocalBusca;
+
+  const listaCampanhas = Array.isArray(campanhas) ? campanhas : [];
+  const listaDoacoes = Array.isArray(doacoes) ? doacoes : [];
+
+  const campanhasFiltradas = listaCampanhas.filter((campanha) => {
+    const termo = currentBusca.trim().toLowerCase();
+    if (!termo) return true;
+    const titulo = campanha.titulo || campanha.nome || "";
+    return [titulo, campanha.categoria, campanha.descricao]
+      .filter(Boolean)
+      .some((campo) => String(campo).toLowerCase().includes(termo));
+  });
+
+  const onFormSubmit = (e) => {
+    if (typeof handleSubmit === "function") {
+      handleSubmit(e);
+    } else {
+      e.preventDefault();
     }
-  }
+  };
 
-  useEffect(() => {
-    carregarCampanhas();
-  }, []);
+  const calcularProgresso = (campanha) => {
+    const meta = Number(campanha.metaUnidades || campanha.meta || 0);
+    if (meta <= 0) return { arrecadado: 0, meta: 0, percentual: 0 };
 
-  function handleChange(event) {
-    const { name, value } = event.target;
-    setForm((prev) => ({
-      ...prev,
-      [name]: name === "meta" ? Number(value) : value,
-    }));
-  }
+    const arrecadado =
+      campanha.unidadesArrecadadas !== undefined
+        ? Number(campanha.unidadesArrecadadas)
+        : listaDoacoes
+            .filter(
+              (d) =>
+                (d.categoria || "").toLowerCase() ===
+                (campanha.categoria || "").toLowerCase()
+            )
+            .reduce((acc, d) => acc + Number(d.quantidade || 0), 0);
 
-  async function handleSubmit(event) {
-    event.preventDefault();
-    setErro("");
-    setAviso("");
+    const percentual = Math.min(100, Math.round((arrecadado / meta) * 100));
+    return { arrecadado, meta, percentual };
+  };
 
-    const payload = {
-      titulo: form.titulo.trim(),
-      categoria: form.categoria,
-      meta: Math.max(1, Number(form.meta) || 1),
-      arrecadadoExtra: 0,
-      descricao: form.descricao.trim(),
-    };
-    if (!payload.titulo) return;
-
-    setSubmitting(true);
-    try {
-      const criada = await cadastrarCampanha(payload);
-      setCampanhas((prev) => [criada, ...prev]);
-      setForm(FORM_VAZIO);
-      setAviso(`Campanha "${criada.titulo}" criada com sucesso.`);
-    } catch (error) {
-      setErro(`Não foi possível criar campanha: ${error.message}`);
-    } finally {
-      setSubmitting(false);
-    }
-  }
-
-  async function handleRemover(id) {
-    setErro("");
-    setAviso("");
-    try {
-      await excluirCampanha(id);
-      setCampanhas((prev) => prev.filter((item) => item.id !== id));
-      setAviso("Campanha removida.");
-    } catch (error) {
-      setErro(`Não foi possível remover: ${error.message}`);
-    }
-  }
-
-  function calcularArrecadado(campanha) {
-    const doacoesDaCategoria = doacoes
-      .filter((d) => d.categoria === campanha.categoria)
-      .reduce((acc, d) => acc + (Number(d.quantidade) || 0), 0);
-    return doacoesDaCategoria + (Number(campanha.arrecadadoExtra) || 0);
-  }
+  const tituloAtual = currentForm.titulo ?? currentForm.nome ?? "";
 
   return (
-    <div className="home-container">
-      <section className="steps-section">
-        <h2>Campanhas de Arrecadação</h2>
-        <p style={{ color: "#475569", marginBottom: "16px" }}>
-          Crie campanhas temáticas ou emergenciais com meta de unidades e
-          acompanhe o progresso em relação às doações registradas.
-        </p>
+    <div className="full-page">
+      <PageHeader
+        breadcrumbLabel="Campanhas"
+        badge="Mobilização"
+        title="Campanhas Solidárias"
+        subtitle="Organize campanhas temáticas de arrecadação e acompanhe o engajamento da comunidade."
+        actions={<ServiceArtwork type="campanhas" size={76} />}
+      />
 
-        {aviso && (
-          <div className="module-alert" role="status">
-            <span>{aviso}</span>
-            <button type="button" onClick={() => setAviso("")}>
-              ×
-            </button>
-          </div>
-        )}
+      <div className="page-container">
+        <section>
+          <h2>
+            {editingId ? "Editar Campanha" : "Campanhas de Arrecadação"}
+          </h2>
+          <p>
+            Crie campanhas temáticas ou emergenciais com meta de unidades e
+            acompanhe o progresso em relação às doações registradas.
+          </p>
 
-        {erro && (
-          <div className="module-alert module-alert-error" role="alert">
-            <span>{erro}</span>
-            <button type="button" onClick={() => setErro("")}>
-              ×
-            </button>
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="module-form">
-          <div className="form-row-2">
+          <form onSubmit={onFormSubmit}>
             <label>
               Nome da Campanha *
               <input
                 type="text"
-                name="titulo"
                 required
                 placeholder="Ex.: Volta às Aulas Solidário"
-                value={form.titulo}
-                onChange={handleChange}
+                value={tituloAtual}
+                onChange={(e) =>
+                  updateForm((prev) => ({
+                    ...(prev ?? EMPTY_FORM),
+                    titulo: e.target.value,
+                    nome: e.target.value,
+                  }))
+                }
               />
             </label>
 
             <label>
               Categoria Prioritária *
               <select
-                name="categoria"
-                value={form.categoria}
-                onChange={handleChange}
+                value={currentForm.categoria || "Alimentos"}
+                onChange={(e) =>
+                  updateForm((prev) => ({
+                    ...(prev ?? EMPTY_FORM),
+                    categoria: e.target.value,
+                  }))
+                }
               >
-                {CATEGORIAS_DOACAO.map((cat) => (
+                {(Array.isArray(CATEGORIAS_DOACAO) &&
+                CATEGORIAS_DOACAO.length > 0
+                  ? CATEGORIAS_DOACAO
+                  : ["Alimentos", "Roupas", "Higiene", "Móveis", "Outros"]
+                ).map((cat) => (
                   <option key={cat} value={cat}>
                     {cat}
                   </option>
                 ))}
               </select>
             </label>
-          </div>
 
-          <div className="form-row-2">
             <label>
               Meta de Unidades *
               <input
                 type="number"
-                name="meta"
                 min="1"
                 required
-                value={form.meta}
-                onChange={handleChange}
+                value={currentForm.metaUnidades ?? currentForm.meta ?? 50}
+                onChange={(e) =>
+                  updateForm((prev) => ({
+                    ...(prev ?? EMPTY_FORM),
+                    metaUnidades: Number(e.target.value),
+                    meta: Number(e.target.value),
+                  }))
+                }
               />
             </label>
 
@@ -166,84 +158,122 @@ export function CampanhasPage({ doacoes = [], onIrParaDoacoes }) {
               Descrição da Campanha
               <input
                 type="text"
-                name="descricao"
                 placeholder="Objetivo, público-alvo ou prazo"
-                value={form.descricao}
-                onChange={handleChange}
+                value={currentForm.descricao || ""}
+                onChange={(e) =>
+                  updateForm((prev) => ({
+                    ...(prev ?? EMPTY_FORM),
+                    descricao: e.target.value,
+                  }))
+                }
               />
             </label>
+
+            <div className="form-actions">
+              <button type="submit" disabled={submitting}>
+                {submitting
+                  ? "Salvando..."
+                  : editingId
+                    ? "Atualizar campanha"
+                    : "Criar campanha"}
+              </button>
+
+              {editingId && typeof handleCancelEdit === "function" && (
+                <button type="button" onClick={handleCancelEdit}>
+                  Cancelar
+                </button>
+              )}
+            </div>
+          </form>
+        </section>
+
+        <section>
+          <div className="list-toolbar">
+            <h2>
+              Campanhas ativas ({campanhasFiltradas.length}
+              {campanhasFiltradas.length !== listaCampanhas.length
+                ? ` de ${listaCampanhas.length}`
+                : ""}
+              )
+            </h2>
+
+            <input
+              type="search"
+              placeholder="Buscar por nome, categoria ou descrição..."
+              value={currentBusca}
+              onChange={(e) => updateBusca(e.target.value)}
+            />
           </div>
 
-          <div>
-            <button type="submit" disabled={submitting}>
-              {submitting ? "Salvando..." : "Criar campanha"}
-            </button>
-          </div>
-        </form>
-      </section>
+          {loading ? (
+            <p>Carregando campanhas...</p>
+          ) : campanhasFiltradas.length === 0 ? (
+            <p>Nenhuma campanha cadastrada.</p>
+          ) : (
+            <div className="cards-grid">
+              {campanhasFiltradas.map((campanha, idx) => {
+                const { arrecadado, meta, percentual } =
+                  calcularProgresso(campanha);
+                const nomeCampanha =
+                  campanha.titulo || campanha.nome || "Campanha Solidária";
 
-      <section className="steps-section">
-        <h3>Campanhas ativas ({campanhas.length})</h3>
-
-        {loading ? (
-          <p style={{ color: "#64748b" }}>Carregando campanhas...</p>
-        ) : campanhas.length === 0 ? (
-          <p style={{ color: "#64748b" }}>Nenhuma campanha cadastrada.</p>
-        ) : (
-          <div className="steps-grid">
-            {campanhas.map((camp) => {
-              const atual = calcularArrecadado(camp);
-              const percentual = Math.min(
-                100,
-                Math.round((atual / Math.max(1, camp.meta)) * 100)
-              );
-
-              return (
-                <article key={camp.id} className="doacao-card">
-                  <div>
-                    <div className="doacao-card-badges">
-                      <span className="badge-categoria">{camp.categoria}</span>
-                      <span className="badge-qtd">{percentual}% da meta</span>
+                return (
+                  <article key={campanha.id ?? idx} className="entity-card">
+                    <div className="entity-card-top">
+                      <ServiceArtwork type="campanhas" size={54} />
+                      <span className="badge-categoria">
+                        {campanha.categoria || "Geral"}
+                      </span>
                     </div>
 
-                    <div className="doacao-card-header">
-                      <strong>{camp.titulo}</strong>
-                    </div>
+                    <div className="entity-card-body">
+                      <h4>{nomeCampanha}</h4>
+                      {campanha.descricao && <p>{campanha.descricao}</p>}
 
-                    {camp.descricao && (
-                      <p className="doacao-card-desc">{camp.descricao}</p>
-                    )}
-
-                    <div className="campaign-progress-box">
-                      <div className="campaign-progress-labels">
-                        <span>
-                          <strong>{atual}</strong> de <strong>{camp.meta}</strong> un.
-                        </span>
-                        <span>{percentual}%</span>
+                      <div className="campaign-progress-box">
+                        <div className="campaign-progress-meta">
+                          <span>
+                            <strong>{arrecadado}</strong> / {meta} un.
+                          </span>
+                          <span className="campaign-percent">{percentual}%</span>
+                        </div>
+                        <div className="campaign-progress-track">
+                          <div
+                            className="campaign-progress-fill"
+                            style={{ width: `${percentual}%` }}
+                          />
+                        </div>
                       </div>
-                      <div className="campaign-progress-track">
-                        <div
-                          className="campaign-progress-fill"
-                          style={{ width: `${percentual}%` }}
-                        />
-                      </div>
                     </div>
-                  </div>
 
-                  <div className="doacao-card-footer">
-                    <button type="button" onClick={onIrParaDoacoes}>
-                      Vincular doação
-                    </button>
-                    <button type="button" onClick={() => handleRemover(camp.id)}>
-                      Remover
-                    </button>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        )}
-      </section>
+                    <div className="card-actions">
+                      {typeof handleEdit === "function" && (
+                        <button
+                          type="button"
+                          onClick={() => handleEdit(campanha)}
+                        >
+                          Editar
+                        </button>
+                      )}
+                      {typeof handleDelete === "function" && (
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(campanha.id)}
+                          disabled={deletingId === campanha.id}
+                        >
+                          {deletingId === campanha.id
+                            ? "Excluindo..."
+                            : "Excluir"}
+                        </button>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      </div>
     </div>
   );
 }
