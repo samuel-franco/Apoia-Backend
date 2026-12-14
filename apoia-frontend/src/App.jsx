@@ -20,7 +20,6 @@ import {
 import { getAuthData } from "./services/api";
 import AuthPanel from "./components/AuthPanel";
 import { FeedbackBanner } from "./components/FeedbackBanner";
-import { PageHeader } from "./components/PageHeader";
 import { HomePage } from "./components/HomePage";
 import { DoacoesPage } from "./components/DoacoesPage";
 import { BeneficiariosPage } from "./components/BeneficiariosPage";
@@ -41,15 +40,9 @@ function ScrollToTop() {
   return null;
 }
 
-function ModulePage({ breadcrumbLabel, badge, title, subtitle, children }) {
+function ModulePage({ children }) {
   return (
     <div className="full-page">
-      <PageHeader
-        breadcrumbLabel={breadcrumbLabel}
-        badge={badge}
-        title={title}
-        subtitle={subtitle}
-      />
       <div className="page-container">{children}</div>
     </div>
   );
@@ -268,7 +261,10 @@ function AppContent() {
       </header>
 
       {feedback && (
-        <div className="page-container" style={{ paddingTop: "16px", paddingBottom: 0 }}>
+        <div
+          className="page-container"
+          style={{ paddingTop: "16px", paddingBottom: 0 }}
+        >
           <FeedbackBanner feedback={feedback} onClose={() => setFeedback(null)} />
         </div>
       )}
@@ -325,12 +321,7 @@ function AppContent() {
           <Route
             path="/beneficiarios"
             element={
-              <ModulePage
-                breadcrumbLabel="Beneficiários"
-                badge="Cadastro Social"
-                title="Beneficiários"
-                subtitle="Cadastre e acompanhe famílias e pessoas atendidas pelos programas de assistência social."
-              >
+              <ModulePage>
                 <BeneficiariosPage />
               </ModulePage>
             }
@@ -339,12 +330,7 @@ function AppContent() {
           <Route
             path="/instituicoes"
             element={
-              <ModulePage
-                breadcrumbLabel="Instituições"
-                badge="Rede Parceira"
-                title="Instituições"
-                subtitle="Gerencie ONGs, abrigos e entidades parceiras responsáveis pela distribuição de doações."
-              >
+              <ModulePage>
                 <InstituicoesPage />
               </ModulePage>
             }
@@ -353,12 +339,7 @@ function AppContent() {
           <Route
             path="/campanhas"
             element={
-              <ModulePage
-                breadcrumbLabel="Campanhas"
-                badge="Mobilização"
-                title="Campanhas Solidárias"
-                subtitle="Organize campanhas temáticas de arrecadação e acompanhe o engajamento da comunidade."
-              >
+              <ModulePage>
                 <CampanhasPage
                   doacoes={doacoes}
                   onIrParaDoacoes={() => navigate("/doacoes")}
@@ -370,12 +351,7 @@ function AppContent() {
           <Route
             path="/solicitacoes"
             element={
-              <ModulePage
-                breadcrumbLabel="Solicitações"
-                badge="Atendimento"
-                title="Solicitações de Apoio"
-                subtitle="Registre e acompanhe pedidos de doação enviados por beneficiários e instituições."
-              >
+              <ModulePage>
                 <SolicitacoesPage doacoes={doacoes} />
               </ModulePage>
             }
@@ -388,9 +364,10 @@ function AppContent() {
       <footer className="site-footer">
         <div className="page-container site-footer-inner">
           <span>
-            <strong>Apoia+</strong> • Plataforma de assistência social e conexão de doações
+            <strong>Apoia+</strong> • Plataforma de assistência social e conexão
+            de doações
           </span>
-          <span>
+          <span className="footer-mode-badge">
             {auth ? `Conectado como ${auth.role}` : "Modo visitante"}
           </span>
         </div>
