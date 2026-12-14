@@ -4,7 +4,7 @@ import { ServiceArtwork } from "./ServiceArtwork";
 import { CATEGORIAS_DOACAO } from "../utils/doacaoMeta";
 
 const EMPTY_FORM = {
-  nome: "",
+  titulo: "",
   categoria: CATEGORIAS_DOACAO?.[0] || "Alimentos",
   meta: 50,
   descricao: "",
@@ -39,13 +39,15 @@ export function CampanhasPage({
   const updateBusca = setBusca ?? setLocalBusca;
   const activeEditingId = editingId ?? localEditingId;
 
+  const tituloAtual = currentForm.titulo ?? currentForm.nome ?? "";
+
   const listaBase = Array.isArray(campanhas) ? campanhas : localCampanhas;
   const listaExibida = Array.isArray(campanhasFiltradas)
     ? campanhasFiltradas
     : listaBase.filter((item) => {
         const termo = currentBusca.trim().toLowerCase();
         if (!termo) return true;
-        return [item.nome, item.categoria, item.descricao]
+        return [item.titulo, item.nome, item.categoria, item.descricao]
           .filter(Boolean)
           .some((campo) => String(campo).toLowerCase().includes(termo));
       });
@@ -66,6 +68,7 @@ export function CampanhasPage({
 
     e.preventDefault();
     const metaNum = Math.max(1, Number(currentForm.meta) || 1);
+    const tituloLimpo = tituloAtual.trim();
 
     if (activeEditingId) {
       setLocalCampanhas((prev) =>
@@ -73,7 +76,8 @@ export function CampanhasPage({
           c.id === activeEditingId
             ? {
                 ...c,
-                nome: currentForm.nome.trim(),
+                titulo: tituloLimpo,
+                nome: tituloLimpo,
                 categoria: currentForm.categoria,
                 meta: metaNum,
                 descricao: (currentForm.descricao || "").trim(),
@@ -85,7 +89,8 @@ export function CampanhasPage({
     } else {
       const nova = {
         id: Date.now(),
-        nome: currentForm.nome.trim(),
+        titulo: tituloLimpo,
+        nome: tituloLimpo,
         categoria: currentForm.categoria,
         meta: metaNum,
         descricao: (currentForm.descricao || "").trim(),
@@ -103,7 +108,7 @@ export function CampanhasPage({
     }
     setLocalEditingId(item.id);
     setLocalForm({
-      nome: item.nome || "",
+      titulo: item.titulo || item.nome || "",
       categoria: item.categoria || CATEGORIAS_DOACAO?.[0] || "Alimentos",
       meta: item.meta || 50,
       descricao: item.descricao || "",
@@ -155,11 +160,11 @@ export function CampanhasPage({
               type="text"
               required
               placeholder="Ex.: Volta às Aulas Solidário"
-              value={currentForm.nome || ""}
+              value={tituloAtual}
               onChange={(e) =>
                 updateForm((prev) => ({
                   ...(prev ?? EMPTY_FORM),
-                  nome: e.target.value,
+                  titulo: e.target.value,
                 }))
               }
             />
@@ -279,7 +284,7 @@ export function CampanhasPage({
                   </div>
 
                   <div className="entity-card-body">
-                    <h4>{item.nome}</h4>
+                    <h4>{item.titulo || item.nome}</h4>
                     {item.descricao && <p>{item.descricao}</p>}
 
                     <div className="campaign-progress-box">
