@@ -1323,3 +1323,33 @@ body,
 .doacoes-page .page-container {
   padding-top: 24px;
 }
+
+/* =========================================
+   BOTÃO PRETO — CADASTRAR OU GERENCIAR DOAÇÕES (INÍCIO)
+   ========================================= */
+.editorial-hero .editorial-btn-dark,
+.editorial-hero .btn-primary-hero,
+.editorial-hero-actions button,
+.editorial-hero-actions a {
+  background: #141518 !important;
+  color: #ffffff !important;
+  border: 1px solid #141518 !important;
+}
+
+.editorial-hero .editorial-btn-dark:hover,
+.editorial-hero .btn-primary-hero:hover,
+.editorial-hero-actions button:hover,
+.editorial-hero-actions a:hover {
+  background: #26292e !important;
+  border-color: #26292e !important;
+  color: #ffffff !important;
+}
+
+/* =========================================
+   OCULTAR NOME DA PÁGINA AO LADO DE "VOLTAR PARA O INÍCIO"
+   ========================================= */
+.full-page .page-top-bar > :not(.back-home-btn),
+.full-page .current-route-label,
+.full-page .page-breadcrumb-label {
+  display: none !important;
+}
