@@ -4,7 +4,7 @@
 
 ## 📌 Sobre o projeto
 
-> **Apoia+** é uma plataforma web full-stack de assistência social desenvolvida para centralizar, organizar e rastrear o fluxo solidário entre doadores, instituições parceiras e beneficiários.
+**Apoia+** é uma plataforma web full-stack de assistência social desenvolvida para centralizar, organizar e rastrear o fluxo solidário entre doadores, instituições parceiras e beneficiários.
 
 A proposta surgiu da necessidade de facilitar o acesso a itens essenciais, como alimentos, roupas, produtos de higiene e outros recursos básicos, aproximando quem precisa de assistência de quem deseja contribuir.
 
