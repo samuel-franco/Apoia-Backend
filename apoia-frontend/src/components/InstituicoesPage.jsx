@@ -5,7 +5,7 @@ import { ServiceArtwork } from "./ServiceArtwork";
 const EMPTY_FORM = {
   nome: "",
   endereco: "",
-  areaAtuacao: "",
+  atuacao: "",
   itensPrioritarios: "",
 };
 
@@ -33,6 +33,9 @@ export function InstituicoesPage({
   const currentBusca = busca ?? localBusca;
   const updateBusca = setBusca ?? setLocalBusca;
 
+  const atuacaoAtual =
+    currentForm.atuacao ?? currentForm.areaAtuacao ?? currentForm.area_atuacao ?? "";
+
   const listaBase = Array.isArray(instituicoes) ? instituicoes : [];
   const listaExibida = Array.isArray(instituicoesFiltradas)
     ? instituicoesFiltradas
@@ -42,6 +45,7 @@ export function InstituicoesPage({
         return [
           item.nome,
           item.endereco,
+          item.atuacao,
           item.areaAtuacao,
           item.area_atuacao,
           item.itensPrioritarios,
@@ -117,11 +121,11 @@ export function InstituicoesPage({
               type="text"
               required
               placeholder="Ex.: Assistência alimentar, apoio infantil, idosos"
-              value={currentForm.areaAtuacao ?? currentForm.area_atuacao ?? ""}
+              value={atuacaoAtual}
               onChange={(e) =>
                 updateForm((prev) => ({
                   ...(prev ?? EMPTY_FORM),
-                  areaAtuacao: e.target.value,
+                  atuacao: e.target.value,
                 }))
               }
             />
@@ -190,7 +194,8 @@ export function InstituicoesPage({
         ) : (
           <div className="cards-grid">
             {listaExibida.map((item, idx) => {
-              const area = item.areaAtuacao || item.area_atuacao || "";
+              const area =
+                item.atuacao || item.areaAtuacao || item.area_atuacao || "";
               const itens =
                 item.itensPrioritarios || item.itens_prioritarios || "";
 
