@@ -238,6 +238,8 @@ Certifique-se de ter instalado em sua máquina:
 
 ## 📁 Estrutura do projeto
 
+<img width="2688" height="1512" alt="mapa da arquitetura" src="https://github.com/user-attachments/assets/e199a6df-9965-48ce-8aa1-91fd553eecdc" />
+
 ```text
 Apoia-Backend/
 │
