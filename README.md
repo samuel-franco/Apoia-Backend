@@ -266,22 +266,14 @@ Apoia-Backend/
 
 A evolução do Apoia+ prevê a ampliação da API para contemplar:
 
-- Cadastro e gerenciamento de beneficiários.
-- Cadastro e gerenciamento de instituições sociais.
-- Gerenciamento de campanhas de arrecadação.
-- Registro e acompanhamento de solicitações de assistência.
-- Integração entre doadores, instituições e beneficiários.
-- Expansão das funcionalidades de gerenciamento de doações.
+- Cadastro e gerenciamento de beneficiários. - Concluído ✅
+- Cadastro e gerenciamento de instituições sociais. - Concluído ✅
+- Gerenciamento de campanhas de arrecadação. - Concluído ✅
+- Registro e acompanhamento de solicitações de assistência. - Concluído ✅
+- Integração entre doadores, instituições e beneficiários. - Concluído ✅
+- Expansão das funcionalidades de gerenciamento de doações. - Concluído ✅
 
 Essas funcionalidades representam a evolução planejada da plataforma e não devem ser confundidas com os recursos já implementados na versão atual.
-
-## 🌍 Impacto social
-
-Mais do que uma aplicação tecnológica, o Apoia+ tem como propósito contribuir para uma sociedade mais solidária e colaborativa.
-
-Ao facilitar a conexão entre pessoas que precisam de ajuda e pessoas dispostas a contribuir, a plataforma busca tornar a distribuição de recursos mais organizada e ampliar as possibilidades de apoio a famílias em situação de vulnerabilidade.
-
-**Acreditamos que a tecnologia pode aproximar pessoas, fortalecer iniciativas sociais e transformar solidariedade em ação.**
 
 ---
 
@@ -307,4 +299,10 @@ Este projeto foi desenvolvido para fins acadêmicos e de portfólio. Sinta-se à
 
 ---
 
-*Projeto desenvolvido com Java e Spring Boot, com foco em desenvolvimento backend e tecnologia aplicada ao impacto social.*
+## 🌍 Impacto social
+
+Mais do que uma aplicação tecnológica, o Apoia+ tem como propósito contribuir para uma sociedade mais solidária e colaborativa.
+
+Ao facilitar a conexão entre pessoas que precisam de ajuda e pessoas dispostas a contribuir, a plataforma busca tornar a distribuição de recursos mais organizada e ampliar as possibilidades de apoio a famílias em situação de vulnerabilidade.
+
+**Acreditamos que a tecnologia pode aproximar pessoas, fortalecer iniciativas sociais e transformar solidariedade em ação.**
