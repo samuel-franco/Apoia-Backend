@@ -74,14 +74,6 @@ Imagine que um supermercado possua alimentos disponíveis para doação.
 
 Assim, o Apoia+ pretende facilitar a comunicação e a organização entre quem deseja doar e quem precisa de ajuda.
 
-
-![Java](https://img.shields.io/badge/Java-21-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
-![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.x-6DB33F?style=for-the-badge&logo=spring-boot&logoColor=white)
-![React](https://img.shields.io/badge/React-18+-61DAFB?style=for-the-badge&logo=react&logoColor=black)
-![Vite](https://img.shields.io/badge/Vite-5.x-646CFF?style=for-the-badge&logo=vite&logoColor=white)
-![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
-![Spring Security](https://img.shields.io/badge/Spring_Security-JWT-6DB33F?style=for-the-badge&logo=springsecurity&logoColor=white)
-
 > **Apoia+** é uma plataforma web full-stack de assistência social desenvolvida para centralizar, organizar e rastrear o fluxo solidário entre doadores, instituições parceiras e beneficiários.
 
 ---
@@ -102,6 +94,13 @@ O **Apoia+** resolve esse problema reunindo em um único sistema:
 ## 🏗️ Arquitetura e Stack Tecnológica
 
 O sistema adota uma arquitetura desacoplada em três camadas, comunicando-se via API RESTful com payloads em JSON:
+
+![Java](https://img.shields.io/badge/Java-21-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.x-6DB33F?style=for-the-badge&logo=spring-boot&logoColor=white)
+![React](https://img.shields.io/badge/React-18+-61DAFB?style=for-the-badge&logo=react&logoColor=black)
+![Vite](https://img.shields.io/badge/Vite-5.x-646CFF?style=for-the-badge&logo=vite&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
+![Spring Security](https://img.shields.io/badge/Spring_Security-JWT-6DB33F?style=for-the-badge&logo=springsecurity&logoColor=white)
 
 ```text
 ┌─────────────────────────────────────────────────────────────────────────┐
