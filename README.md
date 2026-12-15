@@ -74,98 +74,173 @@ Imagine que um supermercado possua alimentos disponíveis para doação.
 
 Assim, o Apoia+ pretende facilitar a comunicação e a organização entre quem deseja doar e quem precisa de ajuda.
 
-## 🛠️ Tecnologias utilizadas
 
-O backend do projeto está sendo desenvolvido com as seguintes tecnologias:
+![Java](https://img.shields.io/badge/Java-21-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.x-6DB33F?style=for-the-badge&logo=spring-boot&logoColor=white)
+![React](https://img.shields.io/badge/React-18+-61DAFB?style=for-the-badge&logo=react&logoColor=black)
+![Vite](https://img.shields.io/badge/Vite-5.x-646CFF?style=for-the-badge&logo=vite&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
+![Spring Security](https://img.shields.io/badge/Spring_Security-JWT-6DB33F?style=for-the-badge&logo=springsecurity&logoColor=white)
 
-- **Java 21:** linguagem de programação utilizada no desenvolvimento.
-- **Spring Boot:** framework para construção da aplicação backend.
-- **Apache Maven:** gerenciamento de dependências e construção do projeto.
-- **Swagger / OpenAPI:** documentação e testes dos endpoints da API.
-- **Git e GitHub:** versionamento e hospedagem do código-fonte.
+> **Apoia+** é uma plataforma web full-stack de assistência social desenvolvida para centralizar, organizar e rastrear o fluxo solidário entre doadores, instituições parceiras e beneficiários.
 
-## 🔌 API REST — Backend
+---
 
-O backend do Apoia+ disponibiliza endpoints REST para gerenciamento de informações.
+## 📋 Sobre o Projeto
 
-### Funcionalidades atualmente implementadas
+Muitas iniciativas sociais dependem de controles informais ou planilhas isoladas, o que dificulta a visibilidade sobre os itens disponíveis em estoque, o mapeamento de pontos de coleta e a triagem rápida das solicitações de ajuda.
 
-A versão atual do backend possui operações CRUD para gerenciamento de doações e um endpoint para consulta do status da aplicação.
+O **Apoia+** resolve esse problema reunindo em um único sistema:
+- O gerenciamento completo de **doações arrecadadas**;
+- O cadastro estruturado de **beneficiários**;
+- O mapeamento de **instituições parceiras** (ONGs, abrigos e centros de apoio) com seus respectivos itens prioritários;
+- A criação e o acompanhamento de **campanhas solidárias**;
+- O controle de **solicitações** de apoio recebidas pela rede.
 
-| Método | Endpoint | Descrição |
-|---|---|---|
-| POST | `/api/doacoes` | Cadastrar uma doação |
-| GET | `/api/doacoes` | Listar todas as doações |
-| GET | `/api/doacoes/{id}` | Consultar doação por ID |
-| PUT | `/api/doacoes/{id}` | Atualizar uma doação |
-| DELETE | `/api/doacoes/{id}` | Excluir uma doação |
-| GET | `/api/status` | Consultar o status da aplicação |
+---
 
-### Estrutura dos dados de doação
+## 🏗️ Arquitetura e Stack Tecnológica
 
-| Campo | Tipo | Descrição |
-|---|---|---|
-| id | Long | Identificador da doação |
-| item | String | Nome do item doado |
-| descricao | String | Descrição do item |
-| doador | String | Nome do doador |
-| quantidade | Integer | Quantidade de itens disponíveis |
+O sistema adota uma arquitetura desacoplada em três camadas, comunicando-se via API RESTful com payloads em JSON:
 
-## 📝 Exemplo de requisição
-
-Cadastro de uma doação utilizando o método POST:
-
-**Endpoint:** `/api/doacoes`
-
-```json
-{
-  "item": "Arroz",
-  "descricao": "Pacote de arroz de 5kg",
-  "doador": "Supermercado Exemplo",
-  "quantidade": 20
-}
+```text
+┌─────────────────────────────────────────────────────────────────────────┐
+│                    CAMADA DE APRESENTAÇÃO (Front-End)                   │
+│       React + Vite • React Router • Hooks • Busca em Tempo Real         │
+└────────────────────────────────────┬────────────────────────────────────┘
+                                     │ HTTP / JSON (JWT Auth)
+                                     ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│                   CAMADA DE APLICAÇÃO (Back-End API)                    │
+│   Java 21 • Spring Boot • Spring Security • Bean Validation • JPA       │
+└────────────────────────────────────┬────────────────────────────────────┘
+                                     │ JDBC / Hibernate ORM
+                                     ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│                    CAMADA DE PERSISTÊNCIA (Database)                    │
+│                        MySQL 8 — Schema: apoia_plus                     │
+└─────────────────────────────────────────────────────────────────────────┘
 ```
 
-## 📖 Documentação da API
+### Tecnologias Utilizadas
 
-A documentação dos endpoints é disponibilizada por meio do Swagger UI, permitindo visualizar e testar as operações implementadas.
+| Camada | Tecnologias |
+| :--- | :--- |
+| **Front-End** | React, Vite, JavaScript (ES6+), CSS modular, Fetch/Axios HTTP Client |
+| **Back-End** | Java 21, Spring Boot, Spring Web, Spring Security (JWT), Spring Data JPA, Bean Validation |
+| **Banco de Dados** | MySQL 8 (`apoia_plus`) |
+| **Ferramentas** | Maven, MySQL Workbench, Git & GitHub |
 
-Após executar a aplicação localmente, acesse:
+---
 
-http://localhost:8080/swagger-ui/index.html
+## ✨ Funcionalidades Principais
 
-## 🚀 Como executar o projeto
+O **Apoia+** oferece operações completas de **CRUD (Cadastrar, Listar/Buscar, Editar e Excluir)** integradas ponta a ponta:
+
+- **🏠 Painel Inicial:** Visão consolidada da plataforma com indicadores gerais e acesso rápido a todos os módulos.
+- **📦 Doações:** Registro de itens arrecadados contendo nome do item, descrição, doador, quantidade e categoria (alimentos, roupas, móveis, higiene, etc.).
+- **👥 Beneficiários:** Cadastro e atualização das pessoas e famílias atendidas pela rede assistencial.
+- **🏢 Instituições Parceiras:** Mapeamento de ONGs e pontos de coleta com nome, endereço, área de atuação, itens prioritários e filtro de busca instantânea.
+- **📢 Campanhas Solidárias:** Gerenciamento de campanhas temáticas de arrecadação com título, descrição, categoria, metas e status.
+- **📝 Solicitações:** Controle e triagem dos pedidos de ajuda encaminhados à rede solidária.
+- **🔐 Autenticação e Segurança:** Controle de sessão com perfil `ADMIN` protegido via Spring Security/JWT e validação dupla de dados (Front-End + Bean Validation no Back-End).
+
+---
+
+## 🗄️ Estrutura do Banco de Dados (`apoia_plus`)
+
+O banco relacional MySQL é composto pelas seguintes tabelas principais:
+
+- `usuarios` — Credenciais de acesso e perfis de autorização (`ADMIN`).
+- `doacoes` — Registro dos itens doados, quantidades, categorias e doadores.
+- `beneficiarios` — Dados das pessoas e famílias assistidas.
+- `instituicoes` — Cadastro de ONGs, abrigos, endereços, áreas de atuação e necessidades prioritárias.
+- `campanhas` — Campanhas ativas e encerradas com metas e descrições.
+- `solicitacoes` — Demandas e pedidos de assistência registrados.
+
+---
+
+## 🚀 Como Executar o Projeto Localmente
 
 ### Pré-requisitos
+Certifique-se de ter instalado em sua máquina:
+- **Java JDK 21**
+- **Maven 3.8+** (ou utilize o wrapper `./mvnw` incluído no projeto)
+- **Node.js 18+** e **npm**
+- **MySQL 8.0+**
 
-- Java JDK 21 ou superior.
-- Git instalado.
+---
 
-### 1. Clone o repositório
+### 1️⃣ Configurar o Banco de Dados (MySQL)
 
-```bash
-git clone https://github.com/samuel-franco/Apoia-Backend.git
-```
+1. Inicie o serviço do MySQL na porta padrão `3306`.
+2. Crie o schema do banco de dados no MySQL Workbench ou terminal:
+   ```sql
+   CREATE DATABASE IF NOT EXISTS apoia_plus
+     CHARACTER SET utf8mb4
+     COLLATE utf8mb4_unicode_ci;
+   ```
+3. Configure as credenciais no arquivo `src/main/resources/application.properties` do back-end:
+   ```properties
+   spring.datasource.url=jdbc:mysql://localhost:3306/apoia_plus?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+   spring.datasource.username=seu_usuario_mysql
+   spring.datasource.password=sua_senha_mysql
+   spring.jpa.hibernate.ddl-auto=update
+   ```
 
-### 2. Acesse a pasta do projeto
+---
 
-```bash
-cd Apoia-Backend
-```
+### 2️⃣ Executar o Back-End (Spring Boot)
 
-### 3. Execute a aplicação
+1. Acesse a pasta do back-end e compile/inicie a aplicação:
+   ```bash
+   cd apoia-backend
+   ./mvnw spring-boot:run
+   ```
+2. A API estará disponível em:
+   ```text
+   http://localhost:8080
+   ```
 
-No Windows:
+---
 
-```cmd
-mvnw.cmd spring-boot:run
-```
+### 3️⃣ Executar o Front-End (React + Vite)
 
-### 4. Acesse a documentação
+1. Em outro terminal, acesse a pasta do front-end e instale as dependências:
+   ```bash
+   cd apoia-frontend
+   npm install
+   ```
+2. Caso utilize variável de ambiente para a URL da API, crie um arquivo `.env` na raiz do front-end:
+   ```env
+   VITE_API_URL=http://localhost:8080
+   ```
+3. Inicie o servidor de desenvolvimento:
+   ```bash
+   npm run dev
+   ```
+4. Acesse a aplicação no navegador em:
+   ```text
+   http://localhost:5173
+   ```
 
-Com a aplicação em execução, abra:
+---
 
-http://localhost:8080/swagger-ui/index.html
+## 🔗 Principais Endpoints da API REST
+
+| Recurso | Método | Endpoint | Descrição |
+| :--- | :---: | :--- | :--- |
+| **Autenticação** | `POST` | `/api/auth/login` | Autentica o usuário e retorna o token de sessão |
+| **Doações** | `GET / POST` | `/api/doacoes` | Lista ou cadastra uma nova doação |
+| **Doações (ID)** | `PUT / DELETE` | `/api/doacoes/{id}` | Atualiza ou remove uma doação existente |
+| **Beneficiários** | `GET / POST` | `/api/beneficiarios` | Lista ou cadastra um beneficiário |
+| **Instituições** | `GET / POST` | `/api/instituicoes` | Lista ou cadastra uma instituição parceira |
+| **Campanhas** | `GET / POST` | `/api/campanhas` | Lista ou cria uma campanha solidária |
+| **Solicitações** | `GET / POST` | `/api/solicitacoes` | Lista ou registra uma solicitação de apoio |
+
+---
+
+
 
 ## 📁 Estrutura do projeto
 
@@ -216,13 +291,25 @@ Ao facilitar a conexão entre pessoas que precisam de ajuda e pessoas dispostas 
 
 ---
 
+## 🗺️ Próximos Passos (Roadmap)
+
+- [ ] Pipeline de deploy contínuo em nuvem (Front-End na Vercel + API e MySQL gerenciados).
+- [ ] Dashboard analítico com gráficos de arrecadação e distribuição por categoria e período.
+- [ ] Exportação de relatórios em PDF/CSV para prestação de contas das instituições.
+- [ ] Notificações automáticas de status para solicitações atendidas.
+
+---
+
 ## 👨‍💻 Autor
 
-**Samuel Franco**
+Desenvolvido por **Samuel Franco**  
+🔗 GitHub: [@samuel-franco](https://github.com/samuel-franco)
 
-GitHub: [@samuel-franco](https://github.com/samuel-franco)
+---
 
-Repositório: [Apoia+ Backend](https://github.com/samuel-franco/Apoia-Backend)
+## 📄 Licença
+
+Este projeto foi desenvolvido para fins acadêmicos e de portfólio. Sinta-se à vontade para explorar e contribuir.
 
 ---
 
