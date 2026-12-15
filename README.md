@@ -4,13 +4,12 @@
 
 ## 📌 Sobre o projeto
 
-O **Apoia+** é uma plataforma de assistência social idealizada para conectar pessoas em situação de vulnerabilidade social a instituições, organizações e pessoas dispostas a ajudar por meio de doações.
+> **Apoia+** é uma plataforma web full-stack de assistência social desenvolvida para centralizar, organizar e rastrear o fluxo solidário entre doadores, instituições parceiras e beneficiários.
 
 A proposta surgiu da necessidade de facilitar o acesso a itens essenciais, como alimentos, roupas, produtos de higiene e outros recursos básicos, aproximando quem precisa de assistência de quem deseja contribuir.
 
 Por meio da plataforma, será possível cadastrar pessoas que necessitam de ajuda, instituições sociais, campanhas de arrecadação e itens disponíveis para doação, tornando o processo de identificação, organização e solicitação de assistência mais acessível.
 
-O Apoia+ busca utilizar a tecnologia como ferramenta de transformação social, incentivando a solidariedade e facilitando a conexão entre doadores e beneficiários.
 
 ## 🎯 Problema identificado
 
@@ -71,10 +70,6 @@ Imagine que um supermercado possua alimentos disponíveis para doação.
 3. A instituição identifica os alimentos que podem atender às necessidades das famílias assistidas.
 4. A instituição registra uma solicitação de doação.
 5. O processo de atendimento pode ser acompanhado pela plataforma, conforme as funcionalidades forem implementadas.
-
-Assim, o Apoia+ pretende facilitar a comunicação e a organização entre quem deseja doar e quem precisa de ajuda.
-
-> **Apoia+** é uma plataforma web full-stack de assistência social desenvolvida para centralizar, organizar e rastrear o fluxo solidário entre doadores, instituições parceiras e beneficiários.
 
 ---
 
